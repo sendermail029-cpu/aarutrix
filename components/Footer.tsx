@@ -65,7 +65,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col items-center justify-between gap-3 py-5 text-xs text-brand-300 sm:flex-row">
           <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
-          <p>Secure payments powered by Airpay</p>
+          <p>Secure online payments · UPI · Cards · Net Banking</p>
         </div>
       </div>
     </footer>

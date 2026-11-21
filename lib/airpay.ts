@@ -31,6 +31,17 @@ function creds() {
   return { mercid, username, password, secret };
 }
 
+/** User-facing message + HTTP status for an error thrown while starting a payment. */
+export function paymentError(err: unknown): { message: string; status: number } {
+  if (err instanceof Error && err.message.includes("credentials are not configured")) {
+    return {
+      message: "Online payment is being activated and will be available shortly. To enrol now, please call +91 95539 55368.",
+      status: 503,
+    };
+  }
+  return { message: "Unable to start payment right now. Please try again or call us.", status: 500 };
+}
+
 /** Airpay only accepts letters, numbers and spaces in name/address fields. */
 export function clean(value: string, max = 50) {
   return (value || "")

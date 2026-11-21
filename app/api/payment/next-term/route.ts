@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { execute } from "@/lib/db";
-import { buildPaymentForm, newOrderId } from "@/lib/airpay";
+import { buildPaymentForm, newOrderId, paymentError } from "@/lib/airpay";
 import { findEnrollments, getEnrollment } from "@/lib/terms";
 import { getCourseBySlug } from "@/lib/courses";
 
@@ -77,6 +77,7 @@ export async function POST(req: Request) {
     return NextResponse.json(form);
   } catch (err) {
     console.error("payment/next-term", err);
-    return NextResponse.json({ error: "Unable to start payment right now. Please try again or call us." }, { status: 500 });
+    const pe = paymentError(err);
+    return NextResponse.json({ error: pe.message }, { status: pe.status });
   }
 }
