@@ -1,0 +1,50 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import PageHero from "@/components/PageHero";
+import CustomPayForm from "@/components/CustomPayForm";
+import { query } from "@/lib/db";
+import { site, formatPhone, telLink } from "@/lib/site";
+import { ShieldIcon } from "@/components/Icons";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Pay Fees",
+  description: `Pay your course fees online at ${site.name}. Enter any amount and pay securely through Airpay.`,
+};
+
+export default async function PayFeesPage() {
+  const courses = await query<{ id: number; title: string }>(
+    "SELECT id, title FROM courses WHERE is_published = 1 ORDER BY created_at DESC"
+  ).catch(() => []);
+
+  return (
+    <>
+      <PageHero
+        title="Pay Fees"
+        subtitle="Pay any amount towards your fees. Just enter your name, mobile number and the amount."
+        crumbs={[{ label: "Pay Fees" }]}
+        animated={false}
+      />
+      <section className="container-x grid gap-8 py-12 lg:grid-cols-3">
+        <div className="card p-6 md:p-8 lg:col-span-2">
+          <CustomPayForm courses={courses} />
+        </div>
+        <aside className="card h-fit space-y-4 p-6 text-sm text-slate-600">
+          <h2 className="text-lg">About this payment</h2>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>Use this page to pay any amount towards your course fees, such as a balance or an amount agreed with our team.</li>
+            <li>The payment is linked to your name and mobile number. Our team adjusts it against your fees.</li>
+            <li>Paying in terms? You can also use the <strong>Term 2 / Term 3</strong> buttons on your course on the <Link href="/courses" className="underline">Courses</Link> page.</li>
+          </ul>
+          <p className="flex gap-2 rounded-xl bg-slate-50 p-3 text-xs">
+            <ShieldIcon className="h-4 w-4 shrink-0 text-brand-700" /> Payments are processed securely by Airpay.
+          </p>
+          <p className="text-xs">
+            Not sure how much to pay? Call <a href={telLink(site.phones[0])} className="font-semibold text-brand-700">{formatPhone(site.phones[0])}</a>.
+            See also our <Link href="/refund-policy" className="underline">Refund Policy</Link>.
+          </p>
+        </aside>
+      </section>
+    </>
+  );
+}
