@@ -89,6 +89,20 @@
   100% { transform: translateY(-520px) rotate(180deg); opacity: 0; }
 }
 
+/* ---------- Home banner heading: clean sans + italic serif highlight ---------- */
+.banner-title {
+  font-family: "Poppins", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.banner-title .hl {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
 /* ---------- Home hero: limited, one-time motion ---------- */
 .home-hero-img { animation: home-zoom 24s ease-out forwards; }
 @keyframes home-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }

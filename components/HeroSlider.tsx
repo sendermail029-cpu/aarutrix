@@ -33,7 +33,7 @@ const slides: Slide[] = [
       <>
         Learn skills that
         <br />
-        get you <RotatingWord words={["hired.", "certified.", "job-ready."]} className="text-amber-200" />
+        get you <RotatingWord words={["hired.", "certified.", "job-ready."]} className="hl text-amber-200" />
       </>
     ),
     text: "Career programmes with training and an internship, taught by industry trainers.",
@@ -48,7 +48,7 @@ const slides: Slide[] = [
     badge: "Training + Internship",
     title: (
       <>
-        Train first, then gain <span className="text-accent-400">real experience.</span>
+        Train first, then gain <span className="hl text-accent-400">real experience.</span>
       </>
     ),
     text: "After the training phase, work on practical projects in an internship with a mentor, and earn both certificates.",
@@ -63,7 +63,7 @@ const slides: Slide[] = [
     badge: "Easy fee payment",
     title: (
       <>
-        Pay in <span className="text-accent-400">3 easy terms.</span>
+        Pay in <span className="hl text-accent-400">3 easy terms.</span>
       </>
     ),
     text: "Pay the full fee or split it into 3 terms with no extra charge. UPI, cards and net banking accepted.",
@@ -77,7 +77,7 @@ const slides: Slide[] = [
     badge: "Online & offline classes",
     title: (
       <>
-        Learn in <span className="text-accent-400">Guntur, Markapur</span> or online.
+        Learn in <span className="hl text-accent-400">Guntur, Markapur</span> or online.
       </>
     ),
     text: "Classroom training at Lalapet, Guntur and Markapur, or live online classes from home.",
@@ -140,7 +140,7 @@ export default function HeroSlider() {
               <span className="fade-up fade-up-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-white backdrop-blur sm:text-xs">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-accent-400" /> {s.badge}
               </span>
-              <h1 className="fade-up fade-up-2 mt-4 max-w-xl text-[2rem] font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[2.9rem]">
+              <h1 className="banner-title fade-up fade-up-2 mt-4 max-w-xl text-[2rem] text-white drop-shadow-sm sm:text-4xl lg:text-[2.9rem]">
                 {s.title}
               </h1>
               <p className="fade-up fade-up-3 mt-4 max-w-md text-base leading-7 text-white/90 drop-shadow-sm md:text-lg">{s.text}</p>
