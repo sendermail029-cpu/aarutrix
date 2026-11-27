@@ -10,6 +10,10 @@ import { site, formatPhone, telLink } from "@/lib/site";
 type Slide = {
   image: string;
   position?: string;
+  /** mirror the photo so the people sit on the right, away from the text (only photos without lettering) */
+  flip?: boolean;
+  /** colour wash behind the text, left side */
+  tint: string;
   thumb: string;
   badge: string;
   title: React.ReactNode;
@@ -20,15 +24,16 @@ type Slide = {
 
 const slides: Slide[] = [
   {
-    image: "/home-hero.jpg",
-    position: "object-[70%_center]",
+    image: "/banner-hired.jpg",
+    flip: true,
+    tint: "from-orange-700 from-20% via-amber-600/75 via-45% to-transparent to-75%",
     thumb: "Learn skills that get you hired",
     badge: "Admissions open · Guntur & Markapur",
     title: (
       <>
         Learn skills that
         <br />
-        get you <RotatingWord words={["hired.", "certified.", "job-ready."]} className="text-accent-400" />
+        get you <RotatingWord words={["hired.", "certified.", "job-ready."]} className="text-amber-200" />
       </>
     ),
     text: "Career programmes with training and an internship, taught by industry trainers.",
@@ -36,7 +41,9 @@ const slides: Slide[] = [
     secondary: { href: "/pay-fees", label: "Student Fees", icon: "shield" },
   },
   {
-    image: "/hero-students.jpg",
+    image: "/banner-internship.jpg",
+    position: "object-[70%_center]",
+    tint: "from-violet-900 from-20% via-purple-700/75 via-45% to-transparent to-75%",
     thumb: "Training + internship in every programme",
     badge: "Training + Internship",
     title: (
@@ -49,7 +56,9 @@ const slides: Slide[] = [
     secondary: { href: "/about", label: "About Aarutrix" },
   },
   {
-    image: "/courses-hero.jpg",
+    image: "/banner-fees.jpg",
+    flip: true,
+    tint: "from-teal-900 from-20% via-emerald-700/70 via-45% to-transparent to-75%",
     thumb: "Pay your fee in 3 easy terms",
     badge: "Easy fee payment",
     title: (
@@ -62,7 +71,8 @@ const slides: Slide[] = [
     secondary: { href: "/pay-fees", label: "Pay Student Fees", icon: "shield" },
   },
   {
-    image: "/about-students.jpg",
+    image: "/banner-classes.jpg",
+    tint: "from-brand-950 from-20% via-brand-800/75 via-45% to-transparent to-75%",
     thumb: "Learn in Guntur, Markapur or online",
     badge: "Online & offline classes",
     title: (
@@ -116,20 +126,24 @@ export default function HeroSlider() {
               fill
               priority={n === 0}
               sizes="(min-width: 1280px) 1216px, 100vw"
-              className={`object-cover transition-opacity duration-1000 ${sl.position ?? "object-center"} ${n === i ? "opacity-100" : "opacity-0"}`}
+              className={`object-cover transition-opacity duration-1000 ${sl.position ?? "object-center"} ${sl.flip ? "-scale-x-100" : ""} ${n === i ? "opacity-100" : "opacity-0"}`}
             />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/80 to-brand-900/10" />
+          {/* each slide's own colour wash on the left, photo stays bright on the right */}
+          {slides.map((sl, n) => (
+            <div key={`tint-${sl.image}`} className={`absolute inset-0 bg-gradient-to-r ${sl.tint} transition-opacity duration-1000 ${n === i ? "opacity-100" : "opacity-0"}`} />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent md:hidden" />
 
           <div className="relative flex min-h-[420px] flex-col justify-center px-6 py-12 sm:px-12 md:min-h-[400px] md:px-20">
             <div key={i} aria-live="polite" className="max-w-2xl">
-              <span className="fade-up fade-up-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-accent-400 backdrop-blur sm:text-xs">
+              <span className="fade-up fade-up-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-white backdrop-blur sm:text-xs">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-accent-400" /> {s.badge}
               </span>
-              <h1 className="fade-up fade-up-2 mt-4 text-[2.1rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+              <h1 className="fade-up fade-up-2 mt-4 max-w-xl text-[2rem] font-extrabold leading-[1.1] tracking-tight text-white drop-shadow-sm sm:text-4xl lg:text-[2.9rem]">
                 {s.title}
               </h1>
-              <p className="fade-up fade-up-3 mt-4 max-w-xl text-base leading-7 text-brand-100 md:text-lg">{s.text}</p>
+              <p className="fade-up fade-up-3 mt-4 max-w-md text-base leading-7 text-white/90 drop-shadow-sm md:text-lg">{s.text}</p>
               <div className="fade-up fade-up-4 mt-6 flex flex-wrap gap-3">
                 <Link href={s.primary.href} className="btn-accent px-6">
                   {s.primary.label} <ArrowIcon className="h-4 w-4" />
@@ -189,8 +203,8 @@ export default function HeroSlider() {
                 n === i ? "ring-2 ring-brand-600 ring-offset-2" : "opacity-80 hover:opacity-100"
               }`}
             >
-              <Image src={sl.image} alt="" fill sizes="(min-width: 640px) 300px, 176px" className={`object-cover ${sl.position ?? "object-center"}`} />
-              <span className="absolute inset-0 bg-gradient-to-r from-brand-950/90 to-brand-900/30" />
+              <Image src={sl.image} alt="" fill sizes="(min-width: 640px) 300px, 176px" className={`object-cover ${sl.position ?? "object-center"} ${sl.flip ? "-scale-x-100" : ""}`} />
+              <span className={`absolute inset-0 bg-gradient-to-r ${sl.tint}`} />
               <span className="relative block p-3 text-xs font-semibold leading-snug text-white sm:text-sm">{sl.thumb}</span>
             </button>
           ))}
