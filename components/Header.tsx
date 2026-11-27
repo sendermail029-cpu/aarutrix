@@ -4,14 +4,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
+import CourseSearch from "./CourseSearch";
 import { MailIcon, MenuIcon, CloseIcon, PhoneIcon } from "./Icons";
-import { navLinks, site, formatPhone, telLink } from "@/lib/site";
+import { navLinks, site, formatPhone, telLink, type MenuCourse } from "@/lib/site";
 
-export default function Header() {
+const Chevron = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className} aria-hidden>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+/** Courses grouped by category, in category order. */
+function groupByCategory(courses: MenuCourse[]) {
+  const map = new Map<string, MenuCourse[]>();
+  for (const c of courses) map.set(c.category, [...(map.get(c.category) ?? []), c]);
+  return [...map.entries()];
+}
+
+export default function Header({ courses = [] }: { courses?: MenuCourse[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const [mega, setMega] = useState(false);
+  const [mobileCourses, setMobileCourses] = useState(false);
+  useEffect(() => { setOpen(false); setMega(false); }, [pathname]);
 
+  const groups = groupByCategory(courses);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
@@ -30,27 +47,76 @@ export default function Header() {
         </div>
       </div>
 
-      <div className="border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="container-x flex h-16 items-center justify-between md:h-20">
+      <div className="relative border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="container-x flex h-16 items-center justify-between gap-4 md:h-20">
           <Logo className="h-11 md:h-14" />
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-            {navLinks.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                  isActive(l.href) ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:text-brand-700"
-                }`}
-              >
-                {l.label}
-              </Link>
-            ))}
-            <Link href="/courses" className="btn-primary ml-3">
-              Enroll Now
-            </Link>
+
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+            {navLinks.map((l) =>
+              l.href === "/courses" ? (
+                <div key={l.href} className="relative" onMouseEnter={() => setMega(true)} onMouseLeave={() => setMega(false)}>
+                  <Link
+                    href={l.href}
+                    aria-haspopup="true"
+                    aria-expanded={mega}
+                    onFocus={() => setMega(true)}
+                    className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold transition xl:px-4 ${
+                      isActive(l.href) || mega ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:text-brand-700"
+                    }`}
+                  >
+                    {l.label} <Chevron className={`h-4 w-4 transition ${mega ? "rotate-180" : ""}`} />
+                  </Link>
+                  {mega && groups.length > 0 && (
+                    <div className="absolute left-1/2 top-full z-50 w-[min(860px,92vw)] -translate-x-1/2 pt-3" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMega(false); }}>
+                      <div className="grid gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl md:grid-cols-[1fr_220px]">
+                        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                          {groups.map(([cat, list]) => (
+                            <div key={cat}>
+                              <Link href={`/courses?category=${encodeURIComponent(cat)}`} className="text-xs font-bold uppercase tracking-wider text-brand-700 hover:underline">
+                                {cat}
+                              </Link>
+                              <ul className="mt-2 space-y-1.5">
+                                {list.slice(0, 6).map((c) => (
+                                  <li key={c.slug}>
+                                    <Link href={`/courses/${c.slug}`} className="block text-sm text-slate-700 hover:text-brand-700">{c.title}</Link>
+                                  </li>
+                                ))}
+                                {list.length > 6 && (
+                                  <li><Link href={`/courses?category=${encodeURIComponent(cat)}`} className="text-xs font-semibold text-brand-700">+{list.length - 6} more →</Link></li>
+                                )}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="flex flex-col justify-between rounded-xl bg-gradient-to-br from-brand-50 to-white p-5">
+                          <div>
+                            <p className="font-bold text-slate-900">Find the right course for you</p>
+                            <p className="mt-1 text-sm text-slate-600">Training + internship programmes in Guntur, Markapur and online.</p>
+                          </div>
+                          <Link href="/courses" className="btn-primary mt-4 w-full py-2.5 text-sm">Browse all courses</Link>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={`rounded-lg px-3 py-2 text-sm font-semibold transition xl:px-4 ${
+                    isActive(l.href) ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:text-brand-700"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              )
+            )}
           </nav>
+
+          <CourseSearch courses={courses} className="hidden w-52 lg:block xl:w-64" />
+
           <button
-            className="rounded-lg p-2 text-slate-800 md:hidden"
+            className="rounded-lg p-2 text-slate-800 lg:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -60,17 +126,41 @@ export default function Header() {
         </div>
 
         {open && (
-          <nav className="border-t border-slate-100 bg-white md:hidden" aria-label="Mobile">
+          <nav className="max-h-[80vh] overflow-y-auto border-t border-slate-100 bg-white lg:hidden" aria-label="Mobile">
             <div className="container-x flex flex-col py-3">
-              {navLinks.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={`rounded-lg px-3 py-3 font-semibold ${isActive(l.href) ? "text-brand-700" : "text-slate-800"}`}
-                >
-                  {l.label}
-                </Link>
-              ))}
+              <CourseSearch courses={courses} className="mb-2" onDone={() => setOpen(false)} />
+              {navLinks.map((l) =>
+                l.href === "/courses" ? (
+                  <div key={l.href}>
+                    <button
+                      type="button"
+                      onClick={() => setMobileCourses((v) => !v)}
+                      aria-expanded={mobileCourses}
+                      className={`flex w-full items-center justify-between rounded-lg px-3 py-3 font-semibold ${isActive(l.href) ? "text-brand-700" : "text-slate-800"}`}
+                    >
+                      {l.label} <Chevron className={`h-5 w-5 transition ${mobileCourses ? "rotate-180" : ""}`} />
+                    </button>
+                    {mobileCourses && (
+                      <div className="mb-2 ml-3 border-l-2 border-brand-100 pl-3">
+                        <Link href="/courses" className="block py-2 text-sm font-semibold text-brand-700">All courses</Link>
+                        {groups.map(([cat, list]) => (
+                          <Link key={cat} href={`/courses?category=${encodeURIComponent(cat)}`} className="block py-2 text-sm text-slate-700">
+                            {cat} <span className="text-slate-400">({list.length})</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className={`rounded-lg px-3 py-3 font-semibold ${isActive(l.href) ? "text-brand-700" : "text-slate-800"}`}
+                  >
+                    {l.label}
+                  </Link>
+                )
+              )}
               <a href={telLink(site.phones[0])} className="btn-primary mt-2">
                 <PhoneIcon className="h-4 w-4" /> Call {formatPhone(site.phones[0])}
               </a>

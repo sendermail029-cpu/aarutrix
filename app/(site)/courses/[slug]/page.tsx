@@ -46,7 +46,7 @@ export default async function CourseDetailPage({ params }: Props) {
       <PageHero
         title={course.title}
         subtitle={course.short_description}
-        crumbs={[{ href: "/courses", label: "Courses" }, { label: course.category }]}
+        crumbs={[{ href: "/courses", label: "Course Details" }, { label: course.category }]}
       />
 
       <section className="container-x grid gap-10 py-12 lg:grid-cols-3 lg:py-16">

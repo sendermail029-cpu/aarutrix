@@ -48,11 +48,18 @@ export const telLink = (p: string) => `tel:+91${p}`;
 
 export const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/courses", label: "Courses" },
+  { href: "/courses", label: "Course Details" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact Us" },
-  { href: "/pay-fees", label: "Pay Fees" },
+  { href: "/pay-fees", label: "Student Fees" },
 ];
+
+/** A published course as shown in the header menu and search. */
+export type MenuCourse = { title: string; slug: string; category: string };
+
+/** WhatsApp chat link with an optional pre-filled message. */
+export const whatsappLink = (text = "Hi Aarutrix, I need help choosing a course.") =>
+  `https://wa.me/91${site.phones[0]}?text=${encodeURIComponent(text)}`;
 
 export const policyLinks = [
   { href: "/terms-and-conditions", label: "Terms & Conditions" },

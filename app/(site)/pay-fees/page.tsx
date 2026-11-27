@@ -8,7 +8,7 @@ import { ShieldIcon } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Pay Fees",
+  title: "Student Fees",
   description: `Pay your course fees online at ${site.name}. Enter any amount and pay securely through Airpay.`,
 };
 
@@ -20,9 +20,9 @@ export default async function PayFeesPage() {
   return (
     <>
       <PageHero
-        title="Pay Fees"
+        title="Student Fees"
         subtitle="Pay any amount towards your fees. Just enter your name, mobile number and the amount."
-        crumbs={[{ label: "Pay Fees" }]}
+        crumbs={[{ label: "Student Fees" }]}
         animated={false}
       />
       <section className="container-x grid gap-8 py-12 lg:grid-cols-3">
@@ -34,8 +34,17 @@ export default async function PayFeesPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>Use this page to pay any amount towards your course fees, such as a balance or an amount agreed with our team.</li>
             <li>The payment is linked to your name and mobile number. Our team adjusts it against your fees.</li>
-            <li>Paying in terms? You can also use the <strong>Term 2 / Term 3</strong> buttons on your course on the <Link href="/courses" className="underline">Courses</Link> page.</li>
+            <li>Paying in terms? You can also use the <strong>Term 2 / Term 3</strong> buttons on your course on the <Link href="/courses" className="underline">Course Details</Link> page.</li>
           </ul>
+          <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-xs leading-5">
+            <p className="font-semibold text-slate-900">How to pay by card</p>
+            <ol className="mt-1 list-decimal space-y-1 pl-4">
+              <li>Click <strong>Pay securely</strong>. You are taken to Airpay&apos;s secure payment page.</li>
+              <li>Choose <strong>Card</strong>, then enter your card number and the details asked there, including the mobile number linked to your card for the OTP.</li>
+              <li>Or pay by <strong>UPI</strong> or <strong>net banking</strong> on the same page.</li>
+            </ol>
+            <p className="mt-1.5 text-slate-500">Card details are entered only on Airpay&apos;s page, never on this website.</p>
+          </div>
           <p className="flex gap-2 rounded-xl bg-slate-50 p-3 text-xs">
             <ShieldIcon className="h-4 w-4 shrink-0 text-brand-700" /> Payments are processed securely by Airpay.
           </p>

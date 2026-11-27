@@ -8,7 +8,7 @@ import {
 } from "./Icons";
 
 /** Picks an icon + colour theme from the course category (falls back to a book). */
-function categoryTheme(category: string) {
+export function categoryTheme(category: string) {
   const c = category.toLowerCase();
   if (/market|seo|social|ads/.test(c)) return { Icon: MegaphoneIcon, Sub: ChartIcon, bg: "from-orange-500 via-amber-500 to-yellow-400" };
   if (/data|analytic|machine|\bai\b/.test(c)) return { Icon: ChartIcon, Sub: CodeIcon, bg: "from-indigo-500 via-blue-700 to-slate-900" };

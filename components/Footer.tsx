@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
-import { MailIcon, PhoneIcon, PinIcon } from "./Icons";
-import { navLinks, policyLinks, site, formatPhone, telLink } from "@/lib/site";
+import { MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "./Icons";
+import { navLinks, policyLinks, site, formatPhone, telLink, whatsappLink } from "@/lib/site";
 
 export default function Footer() {
   return (
@@ -18,6 +18,9 @@ export default function Footer() {
             ))}
             <a href={`mailto:${site.email}`} className="flex items-center gap-2 hover:text-white">
               <MailIcon className="h-4 w-4 text-accent-400" /> {site.email}
+            </a>
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white">
+              <WhatsAppIcon className="h-4 w-4 text-accent-400" /> Chat on WhatsApp
             </a>
           </div>
         </div>

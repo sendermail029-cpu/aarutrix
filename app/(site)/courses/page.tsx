@@ -10,9 +10,10 @@ export const metadata: Metadata = {
   description: "Browse all courses offered by Aarutrix Digital Solutions and Services – fees, duration, syllabus and online enrollment.",
 };
 
-export default async function CoursesPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
-  const { category } = await searchParams;
-  const [courses, categories] = await Promise.all([getPublishedCourses(category), getCategories()]);
+export default async function CoursesPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string }> }) {
+  const { category, q: rawQ } = await searchParams;
+  const q = (rawQ || "").trim().slice(0, 60);
+  const [courses, categories] = await Promise.all([getPublishedCourses(category, q), getCategories()]);
 
   const chip = (active: boolean) =>
     `rounded-full px-4 py-2 text-sm font-semibold transition ${
@@ -22,9 +23,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHero
-        title="Our Courses"
+        title="Course Details"
         subtitle="Practical, job-oriented programmes with transparent fees. Choose a course and enroll online."
-        crumbs={[{ label: "Courses" }]}
+        crumbs={[{ label: "Course Details" }]}
         image="/courses-hero.jpg"
         animated={false}
       />
@@ -40,6 +41,10 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         <p className="mt-6 text-sm text-slate-500">
           Showing {courses.length} course{courses.length === 1 ? "" : "s"}
           {category ? ` in “${category}”` : ""}
+          {q ? ` matching “${q}”` : ""}
+          {(q || category) && (
+            <Link href="/courses" className="ml-2 font-semibold text-brand-700 hover:underline">Clear</Link>
+          )}
         </p>
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((c, i) => <CourseCard key={c.id} course={c} isNew={i < 3 && isRecent(c)} />)}

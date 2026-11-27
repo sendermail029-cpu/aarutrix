@@ -21,7 +21,7 @@ export default async function EnrollPage({ params }: { params: Promise<{ slug: s
       <PageHero
         title="Enroll & Pay"
         subtitle="Fill in your details. You'll be redirected to Airpay's secure page to complete the payment."
-        crumbs={[{ href: "/courses", label: "Courses" }, { href: `/courses/${course.slug}`, label: course.title }, { label: "Enroll" }]}
+        crumbs={[{ href: "/courses", label: "Course Details" }, { href: `/courses/${course.slug}`, label: course.title }, { label: "Enroll" }]}
       />
       <section className="container-x grid gap-8 py-12 lg:grid-cols-3">
         <div className="card p-6 md:p-8 lg:col-span-2">

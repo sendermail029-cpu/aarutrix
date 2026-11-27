@@ -1,22 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import CourseCard from "@/components/CourseCard";
-import RotatingWord from "@/components/RotatingWord";
-import { getFeaturedCourses, getCategories, type Course } from "@/lib/courses";
+import HeroSlider from "@/components/HeroSlider";
+import { getFeaturedCourses, getCategories, getPublishedCourses, finalPrice, inr, type Course } from "@/lib/courses";
+import { categoryTheme } from "@/components/CourseCard";
 import { site, formatPhone, telLink } from "@/lib/site";
 import {
-  ArrowIcon, AwardIcon, BriefcaseIcon, CheckIcon, LaptopIcon, PhoneIcon, PinIcon, ShieldIcon, UsersIcon,
+  ArrowIcon, AwardIcon, BriefcaseIcon, LaptopIcon, PhoneIcon, PinIcon, ShieldIcon, UsersIcon,
 } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 
 async function loadData() {
   try {
-    const [courses, categories] = await Promise.all([getFeaturedCourses(6), getCategories()]);
-    return { courses, categories };
+    const [courses, categories, all] = await Promise.all([getFeaturedCourses(6), getCategories(), getPublishedCourses()]);
+    return { courses, categories, all };
   } catch (e) {
     console.error("Home: database not reachable", e);
-    return { courses: [] as Course[], categories: [] as { category: string; total: number }[] };
+    return { courses: [] as Course[], categories: [] as { category: string; total: number }[], all: [] as Course[] };
   }
 }
 
@@ -35,56 +36,13 @@ const steps = [
 ];
 
 export default async function HomePage() {
-  const { courses, categories } = await loadData();
+  const { courses, categories, all } = await loadData();
+  const skillGroups = categories.map((c) => ({ category: c.category, list: all.filter((x) => x.category === c.category) }));
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-brand-950 text-white">
-        {/* background photo with a slow one-time zoom + brand tint */}
-        <Image src="/home-hero.jpg" alt="" fill priority sizes="100vw" className="home-hero-img object-cover object-[70%_center]" />
-        {/* darker on the left behind the text, lighter on the right so the graduates show */}
-        <div className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/85 to-brand-900/35" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-brand-950/70 to-transparent" />
-
-        <div className="container-x relative flex flex-col items-start py-16 text-left md:py-20 lg:py-24">
-          <span className="fade-up fade-up-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-accent-400 backdrop-blur sm:px-4 sm:text-xs sm:tracking-[0.14em]">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-accent-400" /> Admissions open · Guntur &amp; Markapur
-          </span>
-
-          <h1 className="fade-up fade-up-2 mt-6 max-w-4xl text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-[4.25rem]">
-            Learn skills that get you
-            <br />
-            <RotatingWord words={["hired.", "certified.", "job-ready."]} className="text-accent-400" />
-          </h1>
-
-          <p className="fade-up fade-up-3 mt-6 max-w-2xl text-lg leading-8 text-brand-100 md:text-xl md:leading-9">
-            Career programmes with training and an internship, taught by industry trainers. Pay online in full or in 3 easy terms.
-          </p>
-
-          <div className="fade-up fade-up-4 mt-8 grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap">
-            <Link href="/courses" className="btn-accent w-full px-7 text-base sm:w-auto">
-              Explore Programmes <ArrowIcon className="h-4 w-4" />
-            </Link>
-            <Link href="/pay-fees" className="btn-ghost-light w-full px-7 text-base backdrop-blur sm:w-auto">
-              <ShieldIcon className="h-4 w-4" /> Pay Fees
-            </Link>
-          </div>
-
-          <ul className="fade-up fade-up-5 mt-9 flex max-w-3xl flex-wrap gap-2.5 text-sm">
-            {["Training + internship", "Pay in 3 terms", "Online & offline classes"].map((t) => (
-              <li key={t} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-brand-100 backdrop-blur">
-                <CheckIcon className="h-4 w-4 text-accent-400" /> {t}
-              </li>
-            ))}
-            <li>
-              <a href={telLink(site.phones[0])} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-semibold text-white backdrop-blur hover:border-accent-400 hover:text-accent-400">
-                <PhoneIcon className="h-4 w-4" /> {formatPhone(site.phones[0])}
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {/* Hero slider (4 slides) */}
+      <HeroSlider />
 
       {/* Courses */}
       <section className="container-x py-20">
@@ -110,6 +68,50 @@ export default async function HomePage() {
         </div>
         {!courses.length && <p className="mt-10 rounded-2xl bg-slate-50 p-8 text-center text-slate-500">New courses are coming soon. Call us for details.</p>}
       </section>
+
+      {/* Popular skills: every course grouped by category */}
+      {skillGroups.length > 0 && (
+        <section className="border-y border-slate-200 bg-slate-50 py-16 md:py-20">
+          <div className="container-x">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="eyebrow">Browse by category</span>
+                <h2 className="mt-3 text-3xl md:text-4xl">Popular skills</h2>
+                <p className="mt-2 max-w-xl text-slate-600">Every programme we offer, grouped by skill area.</p>
+              </div>
+              <Link href="/courses" className="btn-outline">View all courses <ArrowIcon className="h-4 w-4" /></Link>
+            </div>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {skillGroups.map(({ category, list }) => {
+                const { Icon, bg } = categoryTheme(category);
+                return (
+                  <div key={category} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
+                    <div className="flex items-center gap-3">
+                      <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${bg} text-white`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <h3 className="text-base">{category}</h3>
+                    </div>
+                    <ul className="mt-4 space-y-3">
+                      {list.slice(0, 5).map((c) => (
+                        <li key={c.id}>
+                          <Link href={`/courses/${c.slug}`} className="group flex items-start justify-between gap-3">
+                            <span className="text-sm font-medium text-slate-800 group-hover:text-brand-700">{c.title}</span>
+                            <span className="shrink-0 text-xs font-semibold text-slate-500">{inr(finalPrice(c))}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <Link href={`/courses?category=${encodeURIComponent(category)}`} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:gap-2">
+                      {list.length > 5 ? `All ${list.length} ${category} courses` : `View ${category}`} <ArrowIcon className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Features (below courses) – full-width photo background */}
       <section className="relative overflow-hidden bg-brand-950 py-20 md:py-24">

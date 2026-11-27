@@ -93,14 +93,17 @@ export function parseSyllabus(s: string) {
   return modules;
 }
 
-/** Courses page list: newest courses first. */
-export async function getPublishedCourses(category?: string) {
-  if (category)
-    return query<Course>(
-      "SELECT * FROM courses WHERE is_published = 1 AND category = ? ORDER BY created_at DESC, id DESC",
-      [category]
-    );
-  return query<Course>("SELECT * FROM courses WHERE is_published = 1 ORDER BY created_at DESC, id DESC");
+/** Courses page list: newest courses first, optionally by category and/or a search term. */
+export async function getPublishedCourses(category?: string, search?: string) {
+  const where = ["is_published = 1"];
+  const params: unknown[] = [];
+  if (category) { where.push("category = ?"); params.push(category); }
+  const q = (search || "").trim().slice(0, 60);
+  if (q) {
+    where.push("(title LIKE ? OR category LIKE ? OR short_description LIKE ?)");
+    params.push(`%${q}%`, `%${q}%`, `%${q}%`);
+  }
+  return query<Course>(`SELECT * FROM courses WHERE ${where.join(" AND ")} ORDER BY created_at DESC, id DESC`, params);
 }
 
 export async function getFeaturedCourses(limit = 6) {
