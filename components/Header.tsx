@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Logo from "./Logo";
 import CourseSearch from "./CourseSearch";
 import UserMenu, { type HeaderUser } from "./UserMenu";
@@ -28,6 +28,10 @@ export default function Header({ courses = [], user = null }: { courses?: MenuCo
   const [mega, setMega] = useState(false);
   const [mobileCourses, setMobileCourses] = useState(false);
   useEffect(() => { setOpen(false); setMega(false); }, [pathname]);
+  // Close the course menu after a short delay, so moving the mouse down into it does not close it.
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openMega = () => { if (closeTimer.current) clearTimeout(closeTimer.current); setMega(true); };
+  const closeMegaSoon = () => { if (closeTimer.current) clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => setMega(false), 180); };
 
   const groups = groupByCategory(courses);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -55,12 +59,12 @@ export default function Header({ courses = [], user = null }: { courses?: MenuCo
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
             {navLinks.map((l) =>
               l.href === "/courses" ? (
-                <div key={l.href} className="relative" onMouseEnter={() => setMega(true)} onMouseLeave={() => setMega(false)}>
+                <div key={l.href} onMouseEnter={openMega} onMouseLeave={closeMegaSoon}>
                   <Link
                     href={l.href}
                     aria-haspopup="true"
                     aria-expanded={mega}
-                    onFocus={() => setMega(true)}
+                    onFocus={openMega}
                     className={`flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold transition xl:px-4 ${
                       isActive(l.href) || mega ? "bg-brand-50 text-brand-700" : "text-slate-700 hover:text-brand-700"
                     }`}
@@ -68,8 +72,9 @@ export default function Header({ courses = [], user = null }: { courses?: MenuCo
                     {l.label} <Chevron className={`h-4 w-4 transition ${mega ? "rotate-180" : ""}`} />
                   </Link>
                   {mega && groups.length > 0 && (
-                    <div className="absolute left-1/2 top-full z-50 w-[min(860px,92vw)] -translate-x-1/2 pt-3" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMega(false); }}>
-                      <div className="grid gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl md:grid-cols-[1fr_220px]">
+                    <div className="absolute inset-x-0 top-full z-50" onMouseEnter={openMega} onMouseLeave={closeMegaSoon} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMega(false); }}>
+                      <div className="container-x">
+                      <div className="mx-auto mt-2 grid max-w-5xl gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl md:grid-cols-[1fr_220px]">
                         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
                           {groups.map(([cat, list]) => (
                             <div key={cat}>
@@ -94,6 +99,7 @@ export default function Header({ courses = [], user = null }: { courses?: MenuCo
                           </div>
                           <Link href="/courses" className="btn-primary mt-4 w-full py-2.5 text-sm">Browse all courses</Link>
                         </div>
+                      </div>
                       </div>
                     </div>
                   )}
