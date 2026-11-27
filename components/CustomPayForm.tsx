@@ -8,7 +8,7 @@ type PaymentForm = { action: string; fields: Record<string, string> };
 const rupees = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(n);
 
 /** Pay Fees page: name + mobile + any amount → Airpay. */
-export default function CustomPayForm({ courses }: { courses: { id: number; title: string }[] }) {
+export default function CustomPayForm({ courses, me }: { courses: { id: number; title: string }[]; me: { name: string; email: string; phone: string } }) {
   const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -43,13 +43,14 @@ export default function CustomPayForm({ courses }: { courses: { id: number; titl
   return (
     <>
       <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
+        <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600 sm:col-span-2">Paying as <strong className="text-slate-900">{me.name}</strong> · {me.email}</p>
         <div>
           <label className="label" htmlFor="cp-name">Your name *</label>
-          <input id="cp-name" name="name" required minLength={2} maxLength={100} className="input" autoComplete="name" placeholder="e.g. Ravi Kumar" />
+          <input id="cp-name" name="name" required minLength={2} maxLength={100} className="input" autoComplete="name" placeholder="e.g. Ravi Kumar" defaultValue={me.name} />
         </div>
         <div>
           <label className="label" htmlFor="cp-phone">Mobile number *</label>
-          <input id="cp-phone" name="phone" type="tel" required pattern="[6-9][0-9]{9}" maxLength={10} title="10-digit Indian mobile number" className="input" autoComplete="tel-national" placeholder="10-digit mobile" />
+          <input id="cp-phone" name="phone" type="tel" required pattern="[6-9][0-9]{9}" maxLength={10} title="10-digit Indian mobile number" className="input" autoComplete="tel-national" placeholder="10-digit mobile" defaultValue={me.phone} />
         </div>
 
         <div className="sm:col-span-2">

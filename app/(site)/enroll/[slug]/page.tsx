@@ -1,4 +1,5 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/user-auth";
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import EnrollForm from "@/components/EnrollForm";
@@ -13,6 +14,8 @@ export default async function EnrollPage({ params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const course = await getCourseBySlug(slug);
   if (!course) notFound();
+  const user = await getCurrentUser();
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/enroll/${slug}`)}`);
   const price = finalPrice(course);
   const terms = termPlan(course);
 
@@ -26,6 +29,7 @@ export default async function EnrollPage({ params }: { params: Promise<{ slug: s
       <section className="container-x grid gap-8 py-12 lg:grid-cols-3">
         <div className="card p-6 md:p-8 lg:col-span-2">
           <EnrollForm
+            me={{ name: user.name, email: user.email, phone: user.phone }}
             slug={course.slug}
             branches={site.offices.map((o) => o.city)}
             plan={{ full: price, terms: terms, due: site.termDue }}

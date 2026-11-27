@@ -8,6 +8,7 @@ const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/orders", label: "Payments" },
+  { href: "/admin/students", label: "Students" },
   { href: "/admin/enquiries", label: "Enquiries" },
 ];
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { execute, query } from "@/lib/db";
 import { buildPaymentForm, newOrderId, paymentError } from "@/lib/airpay";
+import { getCurrentUser } from "@/lib/user-auth";
 
 export const runtime = "nodejs";
 
@@ -13,11 +14,13 @@ const MAX_AMOUNT = 1000000; // ₹10,00,000
  */
 export async function POST(req: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Please log in to pay.", login: true }, { status: 401 });
     const body = await req.json().catch(() => ({}));
-    const parts = String(body.name || "").trim().slice(0, 100).split(/\s+/);
+    const parts = String(body.name || user.name).trim().slice(0, 100).split(/\s+/);
     const firstName = (parts.shift() || "").slice(0, 50);
     const lastName = parts.join(" ").slice(0, 50);
-    const phone = String(body.phone || "").replace(/\D/g, "").slice(-10);
+    const phone = String(body.phone || user.phone || "").replace(/\D/g, "").slice(-10);
     const amountRaw = String(body.amount ?? "").trim();
     const amount = Math.round(Number(amountRaw) * 100) / 100;
 
@@ -46,12 +49,12 @@ export async function POST(req: Request) {
       orderId,
       amount,
       uid: phone,
-      buyer: { email: "", phone, firstName, lastName, address: "", city: "", state: "", country: "India", pincode: "" },
+      buyer: { email: user.email.slice(0, 50), phone, firstName, lastName, address: "", city: "", state: "", country: "India", pincode: "" },
     });
     await execute(
-      `INSERT INTO orders (order_id, course_id, course_title, amount, first_name, last_name, email, phone, payment_type)
-       VALUES (?,?,?,?,?,?,'',?,'CUSTOM')`,
-      [orderId, courseId, label, amount, firstName, lastName, phone]
+      `INSERT INTO orders (order_id, course_id, course_title, amount, first_name, last_name, email, phone, user_id, payment_type)
+       VALUES (?,?,?,?,?,?,?,?,?,'CUSTOM')`,
+      [orderId, courseId, label, amount, firstName, lastName, user.email.slice(0, 120), phone, user.id]
     );
     return NextResponse.json(form);
   } catch (err) {

@@ -36,6 +36,14 @@ export default function TermsPage() {
         based on false information, and refund the amount paid, less any payment gateway charges.
       </p>
 
+      <h3>3A. Your Account</h3>
+      <ul>
+        <li>You need a free account to pay fees online. You can sign up with your email address and a password, or with Google.</li>
+        <li>You are responsible for keeping your password safe and for all payments made from your account. Tell us at once if you suspect misuse.</li>
+        <li>Your account shows your enrolled courses, term payments and payment history. We may suspend an account that is used for fraud or misuse.</li>
+        <li>You can ask us to close your account at any time; payment records are kept as required by law (see our Privacy Policy).</li>
+      </ul>
+
       <h2>4. Fees and Payment</h2>
       <ul>
         <li>

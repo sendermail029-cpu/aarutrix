@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import CourseSearch from "./CourseSearch";
+import UserMenu, { type HeaderUser } from "./UserMenu";
 import { MailIcon, MenuIcon, CloseIcon, PhoneIcon } from "./Icons";
 import { navLinks, site, formatPhone, telLink, type MenuCourse } from "@/lib/site";
 
@@ -21,7 +22,7 @@ function groupByCategory(courses: MenuCourse[]) {
   return [...map.entries()];
 }
 
-export default function Header({ courses = [] }: { courses?: MenuCourse[] }) {
+export default function Header({ courses = [], user = null }: { courses?: MenuCourse[]; user?: HeaderUser }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mega, setMega] = useState(false);
@@ -111,7 +112,10 @@ export default function Header({ courses = [] }: { courses?: MenuCourse[] }) {
             )}
           </nav>
 
-          <CourseSearch courses={courses} className="hidden w-52 lg:block xl:w-64" />
+          <div className="hidden items-center gap-3 lg:flex">
+            <CourseSearch courses={courses} className="w-44 xl:w-56" />
+            <UserMenu user={user} />
+          </div>
 
           <button
             className="rounded-lg p-2 text-slate-800 lg:hidden"
@@ -164,7 +168,8 @@ export default function Header({ courses = [] }: { courses?: MenuCourse[] }) {
                   </Link>
                 )
               )}
-              <a href={telLink(site.phones[0])} className="btn-primary mt-2">
+              <UserMenu user={user} mobile />
+              <a href={telLink(site.phones[0])} className="btn-outline mt-2">
                 <PhoneIcon className="h-4 w-4" /> Call {formatPhone(site.phones[0])}
               </a>
             </div>

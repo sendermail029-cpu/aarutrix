@@ -18,6 +18,11 @@ export default function PrivacyPage() {
       <h3>a) Information you give us</h3>
       <ul>
         <li><strong>Enrolment details:</strong> name, mobile number, email address, postal address, city, state, PIN code and preferred branch.</li>
+        <li>
+          <strong>Account details:</strong> when you create an account we store your name, email address, mobile number and a securely hashed
+          password (we never store your password itself). If you choose <strong>Continue with Google</strong>, Google shares your name, email
+          address and profile picture with us; we do not receive your Google password.
+        </li>
         <li><strong>Enquiry details:</strong> information you submit through our contact form, phone, email or WhatsApp.</li>
       </ul>
       <h3>b) Payment information</h3>
@@ -29,7 +34,7 @@ export default function PrivacyPage() {
       <h3>c) Information collected automatically</h3>
       <p>
         Like most websites, our servers may log technical information such as IP address, browser type, device, pages visited and time of
-        visit, for security and to improve the website. We use only essential cookies, for example to keep administrators signed in.
+        visit, for security and to improve the website. We use only essential cookies, to keep you (and our administrators) signed in. We do not use advertising or tracking cookies.
       </p>
 
       <h2>2. How We Use Your Information</h2>

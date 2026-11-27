@@ -51,6 +51,31 @@ export async function findEnrollments(phone: string, name: string, courseId?: nu
   return result;
 }
 
+/**
+ * A signed-in student's term enrollments: those paid from their account, plus older ones
+ * (made before accounts existed) that match their mobile number and name. Newest first, no duplicates.
+ */
+export async function findUserEnrollments(userId: number, phone: string, name: string, courseId?: number) {
+  const own = await query<{ order_id: string }>(
+    `SELECT order_id FROM orders
+      WHERE user_id = ? AND payment_type = 'TERM' AND term_no = 1 AND status = 'SUCCESS' ${courseId ? "AND course_id = ?" : ""}
+      ORDER BY created_at DESC LIMIT 20`,
+    courseId ? [userId, courseId] : [userId]
+  );
+  const result = [];
+  const seen = new Set<string>();
+  for (const r of own) {
+    const e = await getEnrollment(r.order_id);
+    if (e) { result.push(e); seen.add(r.order_id); }
+  }
+  if (phone && name) {
+    for (const e of await findEnrollments(phone, name, courseId)) {
+      if (!seen.has(e.first.order_id)) { result.push(e); seen.add(e.first.order_id); }
+    }
+  }
+  return result;
+}
+
 /** Loads an enrollment (by Enrollment ID = Term 1 order id) with the list of terms paid so far. */
 export async function getEnrollment(enrollmentId: string) {
   const [first] = await query<EnrollmentOrder>(

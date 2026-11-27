@@ -7,7 +7,7 @@ import { buildOrderFilter } from "@/lib/order-filter";
 type Order = {
   order_id: string; course_title: string; amount: number; first_name: string; last_name: string; email: string; phone: string;
   city: string; preferred_branch: string; status: string; ap_transaction_id: string | null; payment_mode: string | null;
-  gateway_message: string | null; created_at: Date; payment_type: string; term_no: number | null; enrollment_id: string | null;
+  gateway_message: string | null; created_at: Date; user_id: number | null; payment_type: string; term_no: number | null; enrollment_id: string | null;
   term_plan: string | null;
 };
 
@@ -143,7 +143,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   {o.payment_mode && <p className="text-xs uppercase text-slate-500">{o.payment_mode}</p>}
                 </td>
                 <td className="p-3">
-                  <p className="font-semibold text-slate-900">{o.first_name} {o.last_name}</p>
+                  {o.user_id ? (
+                    <Link href={`/admin/students/${o.user_id}`} className="font-semibold text-slate-900 hover:text-brand-700">{o.first_name} {o.last_name} <span className="ml-1 rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">Account</span></Link>
+                  ) : (
+                    <p className="font-semibold text-slate-900">{o.first_name} {o.last_name}</p>
+                  )}
                   <p className="text-xs"><a href={`tel:${o.phone}`} className="text-brand-700">{o.phone}</a>{o.email ? ` · ${o.email}` : ""}</p>
                   <p className="text-xs text-slate-500">{o.city}{o.preferred_branch ? ` · Branch: ${o.preferred_branch}` : ""}</p>
                 </td>

@@ -8,7 +8,8 @@ type Plan = { full: number; terms: number[] | null; due: string[] };
 
 const rupees = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
-export default function EnrollForm({ slug, branches, plan }: { slug: string; branches: string[]; plan: Plan }) {
+export default function EnrollForm({ slug, branches, plan, me }: { slug: string; branches: string[]; plan: Plan; me: { name: string; email: string; phone: string } }) {
+  const [meFirst, ...meRest] = me.name.split(/\s+/);
   const [option, setOption] = useState<"full" | "term">("full");
   const payNow = option === "term" && plan.terms ? plan.terms[0] : plan.full;
   const [loading, setLoading] = useState(false);
@@ -48,19 +49,19 @@ export default function EnrollForm({ slug, branches, plan }: { slug: string; bra
         <h2 className="text-xl sm:col-span-2">Student details</h2>
         <div>
           <label className="label" htmlFor="firstName">First name *</label>
-          <input id="firstName" name="firstName" required maxLength={50} className="input" autoComplete="given-name" />
+          <input id="firstName" name="firstName" required maxLength={50} className="input" autoComplete="given-name" defaultValue={meFirst} />
         </div>
         <div>
           <label className="label" htmlFor="lastName">Last name *</label>
-          <input id="lastName" name="lastName" required maxLength={50} className="input" autoComplete="family-name" />
+          <input id="lastName" name="lastName" required maxLength={50} className="input" autoComplete="family-name" defaultValue={meRest.join(" ")} />
         </div>
         <div>
           <label className="label" htmlFor="email">Email *</label>
-          <input id="email" name="email" type="email" required maxLength={50} className="input" autoComplete="email" />
+          <input id="email" name="email" type="email" required maxLength={50} className="input" autoComplete="email" defaultValue={me.email} />
         </div>
         <div>
           <label className="label" htmlFor="phone">Mobile number *</label>
-          <input id="phone" name="phone" type="tel" required pattern="[6-9][0-9]{9}" maxLength={10} title="10-digit Indian mobile number" className="input" autoComplete="tel-national" placeholder="10-digit mobile" />
+          <input id="phone" name="phone" type="tel" required pattern="[6-9][0-9]{9}" maxLength={10} title="10-digit Indian mobile number" className="input" autoComplete="tel-national" placeholder="10-digit mobile" defaultValue={me.phone} />
         </div>
         <div className="sm:col-span-2">
           <label className="label" htmlFor="address">Address *</label>

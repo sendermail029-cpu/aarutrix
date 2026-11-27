@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { execute } from "@/lib/db";
 import { getCourseBySlug, finalPrice, termPlan } from "@/lib/courses";
 import { buildPaymentForm, newOrderId, paymentError } from "@/lib/airpay";
+import { getCurrentUser } from "@/lib/user-auth";
 
 export const runtime = "nodejs";
 
@@ -9,6 +10,8 @@ const str = (v: unknown, max = 100) => (typeof v === "string" ? v.trim().slice(0
 
 export async function POST(req: Request) {
   try {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "Please log in to pay.", login: true }, { status: 401 });
     const body = await req.json();
     // Name: either one "name" field (quick Pay pop-up) or firstName + lastName (full enroll page).
     let firstName = str(body.firstName, 50);
@@ -18,8 +21,13 @@ export async function POST(req: Request) {
       firstName = (parts.shift() || "").slice(0, 50);
       lastName = parts.join(" ").slice(0, 50);
     }
-    const email = str(body.email, 50);
-    const phone = str(body.phone, 15).replace(/\D/g, "");
+    if (!firstName) {
+      const parts = user.name.split(/\s+/);
+      firstName = (parts.shift() || "").slice(0, 50);
+      lastName = parts.join(" ").slice(0, 50);
+    }
+    const email = str(body.email, 50) || user.email.slice(0, 50);
+    const phone = (str(body.phone, 15) || user.phone).replace(/\D/g, "");
     const address = str(body.address, 50);
     const city = str(body.city, 50);
     const state = str(body.state, 50);
@@ -57,10 +65,11 @@ export async function POST(req: Request) {
     });
     await execute(
       `INSERT INTO orders (order_id, course_id, course_title, amount, first_name, last_name, email, phone, address, city, state, pincode, preferred_branch,
-         payment_type, term_no, enrollment_id, term_plan)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+         user_id, payment_type, term_no, enrollment_id, term_plan)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       [
         orderId, course.id, course.title, amount, firstName, lastName, email, phone, address, city, state, pincode, branch,
+        user.id,
         wantsTerms ? "TERM" : "FULL",
         wantsTerms ? 1 : null,
         wantsTerms ? orderId : null,

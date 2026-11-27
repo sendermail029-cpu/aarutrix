@@ -112,6 +112,13 @@ Add these **Environment Variables** in the host's settings before the first depl
 
 Integration code: `lib/airpay.ts`, `app/api/payment/*`.
 
+## 3A. Student accounts and Google sign-in
+
+* Students must log in to pay. They can sign up with email + password, or **Continue with Google**.
+* Admin -> **Students** lists every account with its payments and total paid.
+* To turn on Google sign-in: in [Google Cloud Console](https://console.cloud.google.com/) create a project -> **APIs & Services -> OAuth consent screen** (External, app name *Aarutrix*, your email) -> **Credentials -> Create credentials -> OAuth client ID -> Web application**. Add the authorised redirect URI `https://YOUR-DOMAIN/api/auth/google/callback` (and `http://localhost:3001/api/auth/google/callback` for local testing). Put the Client ID and Client secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` and redeploy.
+* Run `npm run db:setup -- --no-seed` once on each database to add the `users` table and `orders.user_id`.
+
 ## 4. Managing courses (admin)
 
 * **Add the extra programmes** from the client's list (skips any that already exist): `node scripts/add-courses.mjs` for the local database, or `node scripts/add-courses.mjs .env.production.local` for the live database. Their fees are placeholders until the client confirms them.

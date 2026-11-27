@@ -33,7 +33,8 @@ const newColumns = {
     term3_amount: "DECIMAL(10,2) NULL AFTER term2_amount",
   },
   orders: {
-    payment_type: "VARCHAR(10) NOT NULL DEFAULT 'FULL' AFTER preferred_branch",
+    user_id: "INT UNSIGNED NULL AFTER preferred_branch",
+    payment_type: "VARCHAR(10) NOT NULL DEFAULT 'FULL' AFTER user_id",
     term_no: "TINYINT NULL AFTER payment_type",
     enrollment_id: "VARCHAR(25) NULL AFTER term_no",
     term_plan: "VARCHAR(60) NULL AFTER enrollment_id",
@@ -55,6 +56,10 @@ const [[{ hasIdx }]] = await conn.query(
   "SELECT COUNT(*) AS hasIdx FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND INDEX_NAME = 'idx_orders_enrollment'"
 );
 if (!hasIdx) await conn.query("ALTER TABLE orders ADD INDEX idx_orders_enrollment (enrollment_id)");
+const [[{ hasUserIdx }]] = await conn.query(
+  "SELECT COUNT(*) AS hasUserIdx FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'orders' AND INDEX_NAME = 'idx_orders_user'"
+);
+if (!hasUserIdx) await conn.query("ALTER TABLE orders ADD INDEX idx_orders_user (user_id)");
 console.log("✔ Tables ready");
 
 const [[{ total }]] = await conn.query("SELECT COUNT(*) AS total FROM courses");

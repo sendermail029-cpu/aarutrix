@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import CustomPayForm from "@/components/CustomPayForm";
 import { query } from "@/lib/db";
+import { getCurrentUser } from "@/lib/user-auth";
 import { site, formatPhone, telLink } from "@/lib/site";
 import { ShieldIcon } from "@/components/Icons";
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PayFeesPage() {
+  const user = await getCurrentUser();
   const courses = await query<{ id: number; title: string }>(
     "SELECT id, title FROM courses WHERE is_published = 1 ORDER BY created_at DESC"
   ).catch(() => []);
@@ -21,19 +23,33 @@ export default async function PayFeesPage() {
     <>
       <PageHero
         title="Student Fees"
-        subtitle="Pay any amount towards your fees. Just enter your name, mobile number and the amount."
+        subtitle="Log in and pay any amount towards your fees, securely through Airpay."
         crumbs={[{ label: "Student Fees" }]}
         animated={false}
       />
       <section className="container-x grid gap-8 py-12 lg:grid-cols-3">
         <div className="card p-6 md:p-8 lg:col-span-2">
-          <CustomPayForm courses={courses} />
+          {user ? (
+            <CustomPayForm courses={courses} me={{ name: user.name, email: user.email, phone: user.phone }} />
+          ) : (
+            <div className="py-6 text-center">
+              <p className="text-xl font-bold text-slate-900">Log in to pay your fees</p>
+              <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">Sign in or create a free account. Your payments and receipts are saved to your account.</p>
+              <div className="mx-auto mt-6 grid max-w-sm gap-2">
+                <a href="/api/auth/google?next=/pay-fees" className="flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">Continue with Google</a>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link href="/login?next=/pay-fees" className="btn-primary py-2.5 text-sm">Log in</Link>
+                  <Link href="/login?mode=signup&next=/pay-fees" className="btn-outline py-2.5 text-sm">Create account</Link>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
         <aside className="card h-fit space-y-4 p-6 text-sm text-slate-600">
           <h2 className="text-lg">About this payment</h2>
           <ul className="list-disc space-y-2 pl-5">
             <li>Use this page to pay any amount towards your course fees, such as a balance or an amount agreed with our team.</li>
-            <li>The payment is linked to your name and mobile number. Our team adjusts it against your fees.</li>
+            <li>The payment is saved to your account. Our team adjusts it against your fees, and you can see it under <Link href="/account" className="underline">My Account</Link>.</li>
             <li>Paying in terms? You can also use the <strong>Term 2 / Term 3</strong> buttons on your course on the <Link href="/courses" className="underline">Course Details</Link> page.</li>
           </ul>
           <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-3 text-xs leading-5">

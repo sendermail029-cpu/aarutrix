@@ -6,19 +6,21 @@ import StatusBadge from "@/components/admin/StatusBadge";
 type RecentOrder = { order_id: string; course_title: string; first_name: string; last_name: string; amount: number; status: string; created_at: string };
 
 export default async function DashboardPage() {
-  const [[c], [o], [e], recent] = await Promise.all([
+  const [[c], [o], [e], recent, [us]] = await Promise.all([
     query<{ total: number; published: number }>("SELECT COUNT(*) total, COALESCE(SUM(is_published),0) published FROM courses"),
     query<{ paid: number; revenue: number; pending: number }>(
       "SELECT COALESCE(SUM(status='SUCCESS' AND (payment_type = 'FULL' OR term_no = 1)),0) paid, COALESCE(SUM(CASE WHEN status='SUCCESS' THEN amount END),0) revenue, COALESCE(SUM(status='PENDING'),0) pending FROM orders"
     ),
     query<{ unread: number }>("SELECT COUNT(*) unread FROM enquiries WHERE is_read = 0"),
     query<RecentOrder>("SELECT order_id, course_title, first_name, last_name, amount, status, created_at FROM orders ORDER BY created_at DESC LIMIT 8"),
+    query<{ n: number }>("SELECT COUNT(*) n FROM users"),
   ]);
 
   const stats = [
     { label: "Total revenue", value: inr(Number(o.revenue)), href: "/admin/orders?status=SUCCESS" },
     { label: "Paid enrolments", value: String(o.paid), href: "/admin/orders?status=SUCCESS" },
     { label: "Courses (published)", value: `${c.total} (${c.published})`, href: "/admin/courses" },
+    { label: "Student accounts", value: String(us.n), href: "/admin/students" },
     { label: "Unread enquiries", value: String(e.unread), href: "/admin/enquiries" },
   ];
 
@@ -28,7 +30,7 @@ export default async function DashboardPage() {
         <h1 className="text-2xl">Dashboard</h1>
         <Link href="/admin/courses/new" className="btn-primary">+ Add course</Link>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="card p-5 hover:border-brand-300">
             <p className="text-sm text-slate-500">{s.label}</p>
