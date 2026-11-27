@@ -8,19 +8,19 @@ import {
 } from "./Icons";
 
 /**
- * Photo + main tools for a category, shown on the home page course cards.
+ * Main tools for a category, shown as logo chips on the home page course cards.
  * Tools are taken from the programmes' syllabi; update them here if courses change.
  */
 export function categoryVisual(category: string) {
   const c = category.toLowerCase();
-  if (/cyber|security|hacking/.test(c)) return { photo: "/skills-cyber.jpg", tools: ["Kali Linux", "Nmap", "Burp Suite", "Wireshark"] };
-  if (/cloud|devops|aws/.test(c)) return { photo: "/skills-cloud.jpg", tools: ["AWS", "Docker", "Kubernetes", "Jenkins"] };
-  if (/test|qa|selenium/.test(c)) return { photo: "/skills-testing.jpg", tools: ["Selenium", "Postman", "JMeter", "Cypress"] };
-  if (/data|analytic|machine|\bai\b/.test(c)) return { photo: "/skills-data.jpg", tools: ["Python", "SQL", "Power BI", "Machine Learning"] };
-  if (/market|seo|social|ads/.test(c)) return { photo: "/skills-marketing.jpg", tools: ["SEO", "Google Ads", "Meta Ads", "GA4"] };
-  if (/design|graphic|ui|video/.test(c)) return { photo: "/skills-design.jpg", tools: ["Photoshop", "Illustrator", "Figma"] };
-  if (/program|develop|code|web|python|java|software/.test(c)) return { photo: "/skills-programming.jpg", tools: ["React", "Next.js", "Node.js", "MySQL", "Gen AI"] };
-  return { photo: "/hero-students.jpg", tools: [] as string[] };
+  if (/cyber|security|hacking/.test(c)) return { tools: ["Kali Linux", "Nmap", "Burp Suite", "Wireshark"] };
+  if (/cloud|devops|aws/.test(c)) return { tools: ["AWS", "Docker", "Kubernetes", "Jenkins"] };
+  if (/test|qa|selenium/.test(c)) return { tools: ["Selenium", "Postman", "JMeter", "Cypress"] };
+  if (/data|analytic|machine|\bai\b/.test(c)) return { tools: ["Python", "SQL", "Power BI", "Machine Learning"] };
+  if (/market|seo|social|ads/.test(c)) return { tools: ["SEO", "Google Ads", "Meta Ads", "GA4"] };
+  if (/design|graphic|ui|video/.test(c)) return { tools: ["Photoshop", "Illustrator", "Figma"] };
+  if (/program|develop|code|web|python|java|software/.test(c)) return { tools: ["React", "Next.js", "Node.js", "MySQL", "Gen AI"] };
+  return { tools: [] as string[] };
 }
 
 /** Tool name → logo file in /public/tools (Devicon, MIT / Simple Icons, CC0). Tools not listed show as text only. */
@@ -33,7 +33,7 @@ const TOOL_LOGOS: Record<string, string> = {
 };
 export const toolLogo = (tool: string) => (TOOL_LOGOS[tool] ? `/tools/${TOOL_LOGOS[tool]}.svg` : null);
 
-/** Category photo + the tools of THIS course (matched on its title, falling back to the category's tools). */
+/** The tools of THIS course (matched on its title, falling back to the category's tools). */
 export function courseVisual(course: Pick<Course, "title" | "category">) {
   const v = categoryVisual(course.category);
   const t = course.title.toLowerCase();
@@ -43,7 +43,7 @@ export function courseVisual(course: Pick<Course, "title" | "category">) {
     : /python/.test(t) && /programming/.test(t) ? ["Python", "NumPy", "Pandas", "Gen AI"]
     : /full stack/.test(t) ? ["React", "Next.js", "Node.js", "MySQL", "Gen AI"]
     : v.tools;
-  return { photo: v.photo, tools };
+  return { tools };
 }
 
 /** Picks an icon + colour theme from the course category (falls back to a book). */

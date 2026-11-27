@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { type Course, finalPrice, inr, termPlan } from "@/lib/courses";
 import { site } from "@/lib/site";
@@ -18,6 +17,7 @@ export default function HomeCourseCard({ course, isNew = false }: { course: Cour
   const terms = termPlan(course);
   const visual = courseVisual(course);
   const theme = categoryTheme(course.category);
+  const mainLogo = visual.tools.map(toolLogo).find(Boolean) ?? null;
   const badge = isNew
     ? { text: "New", cls: "bg-violet-600 text-white" }
     : course.includes_internship
@@ -31,14 +31,25 @@ export default function HomeCourseCard({ course, isNew = false }: { course: Cour
           <CourseImage course={course} className="transition duration-500 group-hover:scale-105" />
         ) : (
           <>
-            <Image src={visual.photo} alt="" fill sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
-            <span className="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/35 to-brand-950/10" />
-            <span className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${theme.bg} text-white shadow-lg`}>
-              <theme.Icon className="h-5 w-5" />
+            {/* dark category-coloured background with a soft pattern */}
+            <span className={`absolute inset-0 bg-gradient-to-br ${theme.bg}`} />
+            <span className="absolute inset-0 bg-slate-950/45" />
+            <span aria-hidden className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgb(255_255_255/0.4)_1px,transparent_1px)] [background-size:16px_16px]" />
+            <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+            {/* main tool logo, large, in the centre */}
+            <span className="absolute inset-x-0 top-[16%] flex justify-center">
+              <span className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-white shadow-2xl ring-4 ring-white/20 transition duration-500 group-hover:scale-110">
+                {mainLogo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={mainLogo} alt="" width={44} height={44} className="h-11 w-11 object-contain" />
+                ) : (
+                  <theme.Icon className="h-9 w-9 text-brand-700" />
+                )}
+              </span>
             </span>
             {visual.tools.length > 0 && (
-              <span className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5">
-                {visual.tools.map((t) => {
+              <span className="absolute inset-x-3 bottom-3 flex flex-nowrap justify-center gap-1.5 overflow-hidden">
+                {visual.tools.slice(0, 3).map((t) => {
                   const logo = toolLogo(t);
                   return (
                     <span key={t} className="inline-flex items-center gap-1 rounded-md bg-white/95 px-1.5 py-1 text-[10.5px] font-semibold leading-none text-slate-800 shadow-sm">
