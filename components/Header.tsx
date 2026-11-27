@@ -72,9 +72,7 @@ export default function Header({ courses = [] }: { courses?: MenuCourse[] }) {
                         <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
                           {groups.map(([cat, list]) => (
                             <div key={cat}>
-                              <Link href={`/courses?category=${encodeURIComponent(cat)}`} className="text-xs font-bold uppercase tracking-wider text-brand-700 hover:underline">
-                                {cat}
-                              </Link>
+                              <p className="text-xs font-bold uppercase tracking-wider text-brand-700">{cat}</p>
                               <ul className="mt-2 space-y-1.5">
                                 {list.slice(0, 6).map((c) => (
                                   <li key={c.slug}>
@@ -144,9 +142,14 @@ export default function Header({ courses = [] }: { courses?: MenuCourse[] }) {
                       <div className="mb-2 ml-3 border-l-2 border-brand-100 pl-3">
                         <Link href="/courses" className="block py-2 text-sm font-semibold text-brand-700">All courses</Link>
                         {groups.map(([cat, list]) => (
-                          <Link key={cat} href={`/courses?category=${encodeURIComponent(cat)}`} className="block py-2 text-sm text-slate-700">
-                            {cat} <span className="text-slate-400">({list.length})</span>
-                          </Link>
+                          <div key={cat} className="py-1.5">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-brand-700">{cat}</p>
+                            {list.map((c) => (
+                              <Link key={c.slug} href={`/courses/${c.slug}`} className="block py-1.5 text-sm text-slate-700 hover:text-brand-700">
+                                {c.title}
+                              </Link>
+                            ))}
+                          </div>
                         ))}
                       </div>
                     )}

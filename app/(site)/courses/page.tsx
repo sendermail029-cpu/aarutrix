@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
-import CourseCard, { isRecent } from "@/components/CourseCard";
+import { isRecent } from "@/components/CourseCard";
+import HomeCourseCard from "@/components/HomeCourseCard";
 import { getPublishedCourses, getCategories } from "@/lib/courses";
 
 export const dynamic = "force-dynamic";
@@ -46,8 +47,12 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
             <Link href="/courses" className="ml-2 font-semibold text-brand-700 hover:underline">Clear</Link>
           )}
         </p>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c, i) => <CourseCard key={c.id} course={c} isNew={i < 3 && isRecent(c)} />)}
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {courses.map((c, i) => (
+            <div key={c.id} data-aos="fade-up" data-aos-delay={(i % 4) * 100} className="flex [&>article]:w-full">
+              <HomeCourseCard course={c} isNew={i < 2 && isRecent(c)} />
+            </div>
+          ))}
         </div>
         {!courses.length && (
           <div className="mt-6 rounded-2xl bg-slate-50 p-10 text-center text-slate-500">
