@@ -16,6 +16,9 @@ export function adminEmails() {
     .filter(Boolean);
 }
 
+/** Password login is available only when ADMIN_PASSWORD is set. Leave it empty for Google-only admin login. */
+export const adminPasswordEnabled = () => (process.env.ADMIN_PASSWORD || "").length > 0;
+
 export async function createAdminToken(email: string) {
   return new SignJWT({ email, role: "admin" })
     .setProtectedHeader({ alg: "HS256" })

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { execute, query } from "@/lib/db";
 import { ADMIN_COOKIE, adminEmails, createAdminToken } from "@/lib/auth";
+import { logAdminLogin } from "@/lib/admin-log";
 import { USER_COOKIE, createUserToken, googleConfigured, googleRedirectUri, safeNext, touchLogin, userCookieOptions } from "@/lib/user-auth";
 
 export const runtime = "nodejs";
@@ -58,6 +59,7 @@ export async function GET(req: Request) {
     if (isAdminAttempt) {
       const clear = (r: NextResponse) => { for (const n of ["g_state", "g_mode", "g_next"]) r.cookies.set(n, "", { path: "/", maxAge: 0 }); return r; };
       if (!adminEmails().includes(email)) return clear(NextResponse.redirect(`${url.origin}/admin/login?error=not_admin`, 303));
+      await logAdminLogin(email, "google", req);
       const res = clear(NextResponse.redirect(`${url.origin}/admin`, 303));
       res.cookies.set(ADMIN_COOKIE, await createAdminToken(email), {
         httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 12,

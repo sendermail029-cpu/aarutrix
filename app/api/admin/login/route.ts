@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { ADMIN_COOKIE, adminEmails, createAdminToken } from "@/lib/auth";
+import { ADMIN_COOKIE, adminEmails, adminPasswordEnabled, createAdminToken } from "@/lib/auth";
+import { logAdminLogin } from "@/lib/admin-log";
+import { googleConfigured } from "@/lib/user-auth";
 
 export const runtime = "nodejs";
 
@@ -12,7 +14,14 @@ function safeEqual(a: string, b: string) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
+/** Tells the login page which sign-in methods are available. */
+export async function GET() {
+  return NextResponse.json({ password: adminPasswordEnabled(), google: googleConfigured() });
+}
+
 export async function POST(req: Request) {
+  if (!adminPasswordEnabled())
+    return NextResponse.json({ error: "Password login is turned off. Please use Continue with Google." }, { status: 403 });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const a = attempts.get(ip);
   if (a && a.count >= 5 && a.until > Date.now()) {
@@ -33,6 +42,7 @@ export async function POST(req: Request) {
   }
 
   attempts.delete(ip);
+  await logAdminLogin(okEmail, "password", req);
   const token = await createAdminToken(okEmail);
   const res = NextResponse.json({ ok: true });
   res.cookies.set(ADMIN_COOKIE, token, {
