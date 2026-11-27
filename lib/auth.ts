@@ -8,6 +8,14 @@ function secret() {
   return new TextEncoder().encode(s);
 }
 
+/** Emails allowed into the admin panel: ADMIN_EMAIL (comma-separated for several admins). */
+export function adminEmails() {
+  return (process.env.ADMIN_EMAIL || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
 export async function createAdminToken(email: string) {
   return new SignJWT({ email, role: "admin" })
     .setProtectedHeader({ alg: "HS256" })

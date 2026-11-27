@@ -24,5 +24,6 @@ export async function GET(req: Request) {
   const opts = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: 600 };
   res.cookies.set("g_state", state, opts);
   res.cookies.set("g_next", next, opts);
+  res.cookies.set("g_mode", "", { path: "/", maxAge: 0 }); // student sign-in, never admin
   return res;
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { execute, query } from "@/lib/db";
+import { ADMIN_COOKIE, adminEmails, createAdminToken } from "@/lib/auth";
 import { USER_COOKIE, createUserToken, googleConfigured, googleRedirectUri, safeNext, touchLogin, userCookieOptions } from "@/lib/user-auth";
 
 export const runtime = "nodejs";
@@ -13,9 +14,14 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const store = await cookies();
   const next = safeNext(store.get("g_next")?.value);
+  const isAdminAttempt = store.get("g_mode")?.value === "admin";
   const fail = (code: string) => {
-    const res = NextResponse.redirect(`${url.origin}/login?error=${code}&next=${encodeURIComponent(next)}`, 303);
+    const res = NextResponse.redirect(
+      isAdminAttempt ? `${url.origin}/admin/login?error=${code}` : `${url.origin}/login?error=${code}&next=${encodeURIComponent(next)}`,
+      303
+    );
     res.cookies.set("g_state", "", { path: "/", maxAge: 0 });
+    res.cookies.set("g_mode", "", { path: "/", maxAge: 0 });
     return res;
   };
 
@@ -48,6 +54,17 @@ export async function GET(req: Request) {
     const sub = String(payload.sub || "");
     const email = String(payload.email || "").toLowerCase();
     if (!sub || !email || payload.email_verified !== true) return fail("google_failed");
+    // Admin sign-in: only emails listed in ADMIN_EMAIL get an admin session; no student account is created.
+    if (isAdminAttempt) {
+      const clear = (r: NextResponse) => { for (const n of ["g_state", "g_mode", "g_next"]) r.cookies.set(n, "", { path: "/", maxAge: 0 }); return r; };
+      if (!adminEmails().includes(email)) return clear(NextResponse.redirect(`${url.origin}/admin/login?error=not_admin`, 303));
+      const res = clear(NextResponse.redirect(`${url.origin}/admin`, 303));
+      res.cookies.set(ADMIN_COOKIE, await createAdminToken(email), {
+        httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 12,
+      });
+      return res;
+    }
+
     const name = String(payload.name || email.split("@")[0]).slice(0, 100);
     const picture = typeof payload.picture === "string" ? payload.picture.slice(0, 500) : null;
 

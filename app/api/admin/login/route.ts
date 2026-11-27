@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { ADMIN_COOKIE, createAdminToken } from "@/lib/auth";
+import { ADMIN_COOKIE, adminEmails, createAdminToken } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -20,11 +20,13 @@ export async function POST(req: Request) {
   }
 
   const { email = "", password = "" } = await req.json().catch(() => ({}));
-  const okEmail = process.env.ADMIN_EMAIL || "";
+  const allowed = adminEmails();
   const okPass = process.env.ADMIN_PASSWORD || "";
-  if (!okEmail || !okPass) return NextResponse.json({ error: "Admin login is not configured in .env" }, { status: 500 });
+  if (!allowed.length || !okPass) return NextResponse.json({ error: "Admin login is not configured in .env" }, { status: 500 });
 
-  if (!safeEqual(String(email).toLowerCase().trim(), okEmail.toLowerCase()) || !safeEqual(String(password), okPass)) {
+  const given = String(email).toLowerCase().trim();
+  const okEmail = allowed.find((e) => safeEqual(given, e)) ?? "";
+  if (!okEmail || !safeEqual(String(password), okPass)) {
     const next = { count: (a && a.until > Date.now() ? a.count : 0) + 1, until: Date.now() + 15 * 60 * 1000 };
     attempts.set(ip, next);
     return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
