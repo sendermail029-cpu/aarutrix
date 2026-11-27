@@ -66,20 +66,42 @@ export function CourseImage({ course, className = "" }: { course: Pick<Course, "
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={course.image_url} alt={course.title} className={`h-full w-full object-cover ${className}`} loading="lazy" />;
   }
-  const { Icon, Sub, bg } = categoryTheme(course.category);
+  const { Icon, bg } = categoryTheme(course.category);
+  const { tools } = courseVisual(course);
+  const mainLogo = tools.map(toolLogo).find(Boolean) ?? null;
   return (
-    <div className={`relative grid h-full w-full place-items-center overflow-hidden bg-gradient-to-br ${bg} ${className}`}>
-      {/* soft pattern */}
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgb(255_255_255/0.35)_1px,transparent_1px)] [background-size:16px_16px]"
-      />
-      <div aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15" />
-      <div aria-hidden className="absolute -bottom-12 -left-8 h-36 w-36 rounded-full bg-black/10" />
-      <Sub className="absolute bottom-5 right-6 h-10 w-10 text-white/25" />
-      <span className="relative grid h-20 w-20 place-items-center rounded-2xl bg-white/15 text-white shadow-lg ring-1 ring-white/30 backdrop-blur-sm">
-        <Icon className="h-10 w-10" />
+    <div className={`relative h-full w-full overflow-hidden ${className}`}>
+      {/* category colour, darkened, with a soft pattern */}
+      <span className={`absolute inset-0 bg-gradient-to-br ${bg}`} />
+      <span className="absolute inset-0 bg-slate-950/45" />
+      <span aria-hidden className="absolute inset-0 opacity-25 [background-image:radial-gradient(rgb(255_255_255/0.4)_1px,transparent_1px)] [background-size:16px_16px]" />
+      <span aria-hidden className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+      {/* main tool logo, large, centred */}
+      <span className="absolute inset-x-0 top-[16%] flex justify-center">
+        <span className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-white shadow-2xl ring-4 ring-white/20">
+          {mainLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={mainLogo} alt="" width={44} height={44} className="h-11 w-11 object-contain" />
+          ) : (
+            <Icon className="h-9 w-9 text-brand-700" />
+          )}
+        </span>
       </span>
+      {/* tool chips */}
+      {tools.length > 0 && (
+        <span className="absolute inset-x-3 bottom-3 flex flex-nowrap justify-center gap-1.5 overflow-hidden">
+          {tools.slice(0, 3).map((t) => {
+            const logo = toolLogo(t);
+            return (
+              <span key={t} className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white/95 px-1.5 py-1 text-[10.5px] font-semibold leading-none text-slate-800 shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {logo && <img src={logo} alt="" width={14} height={14} className="h-3.5 w-3.5 object-contain" />}
+                {t}
+              </span>
+            );
+          })}
+        </span>
+      )}
       <span className="sr-only">{course.title}</span>
     </div>
   );
