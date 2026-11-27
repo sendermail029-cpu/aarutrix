@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import PageHero from "@/components/PageHero";
+import CourseHero from "@/components/CourseHero";
 import { CourseImage } from "@/components/CourseCard";
 import PayNowButton from "@/components/PayNowButton";
 import { getCourseBySlug, finalPrice, inr, lines, parseSyllabus, feeIncludes, internshipPoints, termPlan } from "@/lib/courses";
@@ -43,11 +43,7 @@ export default async function CourseDetailPage({ params }: Props) {
 
   return (
     <>
-      <PageHero
-        title={course.title}
-        subtitle={course.short_description}
-        crumbs={[{ href: "/courses", label: "Course Details" }, { label: course.category }]}
-      />
+      <CourseHero course={course} />
 
       <section className="container-x grid gap-10 py-12 lg:grid-cols-3 lg:py-16">
         <div className="lg:col-span-2">
