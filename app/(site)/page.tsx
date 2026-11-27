@@ -3,8 +3,9 @@ import Link from "next/link";
 import HomeCourseCard from "@/components/HomeCourseCard";
 import { isRecent } from "@/components/CourseCard";
 import HeroSlider from "@/components/HeroSlider";
-import { getFeaturedCourses, getCategories, getPublishedCourses, finalPrice, inr, type Course } from "@/lib/courses";
-import { categoryTheme } from "@/components/CourseCard";
+import { getFeaturedCourses, getCategories, getPublishedCourses, finalPrice, inr, termPlan, type Course } from "@/lib/courses";
+import { categoryTheme, categoryVisual } from "@/components/CourseCard";
+import PayNowButton from "@/components/PayNowButton";
 import { site, formatPhone, telLink } from "@/lib/site";
 import {
   ArrowIcon, AwardIcon, BriefcaseIcon, LaptopIcon, PhoneIcon, PinIcon, ShieldIcon, UsersIcon,
@@ -77,27 +78,57 @@ export default async function HomePage() {
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {skillGroups.map(({ category, list }) => {
                 const { Icon, bg } = categoryTheme(category);
+                const { photo, tools } = categoryVisual(category);
                 return (
-                  <div key={category} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-                    <div className="flex items-center gap-3">
-                      <span className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br ${bg} text-white`}>
+                  <div key={category} className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+                    {/* photo + main tools taught */}
+                    <Link href={`/courses?category=${encodeURIComponent(category)}`} className="group relative block h-36 overflow-hidden">
+                      <Image src={photo} alt={`${category} courses`} fill sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                      <span className="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/40 to-transparent" />
+                      <span className={`absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${bg} text-white shadow-lg`}>
                         <Icon className="h-5 w-5" />
                       </span>
-                      <h3 className="text-base">{category}</h3>
-                    </div>
-                    <ul className="mt-4 space-y-3">
-                      {list.slice(0, 5).map((c) => (
-                        <li key={c.id}>
-                          <Link href={`/courses/${c.slug}`} className="group flex items-start justify-between gap-3">
-                            <span className="text-sm font-medium text-slate-800 group-hover:text-brand-700">{c.title}</span>
-                            <span className="shrink-0 text-xs font-semibold text-slate-500">{inr(finalPrice(c))}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link href={`/courses?category=${encodeURIComponent(category)}`} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:gap-2">
-                      {list.length > 5 ? `All ${list.length} ${category} courses` : `View ${category}`} <ArrowIcon className="h-3.5 w-3.5" />
+                      {tools.length > 0 && (
+                        <span className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1">
+                          {tools.map((t) => (
+                            <span key={t} className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-800">{t}</span>
+                          ))}
+                        </span>
+                      )}
                     </Link>
+
+                    <div className="flex flex-1 flex-col p-5">
+                      <h3 className="text-base">{category}</h3>
+                      <ul className="mt-3 divide-y divide-slate-100">
+                        {list.slice(0, 4).map((c) => {
+                          const fee = finalPrice(c);
+                          return (
+                            <li key={c.id} className="py-3 first:pt-0">
+                              <Link href={`/courses/${c.slug}`} className="text-sm font-medium leading-snug text-slate-800 hover:text-brand-700">{c.title}</Link>
+                              <div className="mt-2 flex items-center justify-between gap-2">
+                                <span>
+                                  <span className="block text-base font-extrabold text-slate-900">{inr(fee)}</span>
+                                  {termPlan(c) && <span className="block text-[11px] text-slate-500">or 3 terms</span>}
+                                </span>
+                                <PayNowButton
+                                  compact
+                                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-800"
+                                  slug={c.slug}
+                                  title={c.title}
+                                  fee={fee}
+                                  terms={termPlan(c)}
+                                  due={site.termDue}
+                                  branches={site.offices.map((o) => o.city)}
+                                />
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <Link href={`/courses?category=${encodeURIComponent(category)}`} className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-brand-700 hover:gap-2">
+                        {list.length > 4 ? `All ${list.length} ${category} courses` : `View ${category}`} <ArrowIcon className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 );
               })}

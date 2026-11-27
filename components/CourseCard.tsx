@@ -7,6 +7,19 @@ import {
   PaletteIcon,
 } from "./Icons";
 
+/**
+ * Photo + main tools for a category, shown on the home page "Popular skills" cards.
+ * Tools are taken from the programmes' syllabi; update them here if courses change.
+ */
+export function categoryVisual(category: string) {
+  const c = category.toLowerCase();
+  if (/data|analytic|machine|\bai\b/.test(c)) return { photo: "/skills-data.jpg", tools: ["Python", "SQL", "Power BI", "Machine Learning"] };
+  if (/market|seo|social|ads/.test(c)) return { photo: "/skills-marketing.jpg", tools: ["SEO", "Google Ads", "Meta Ads", "GA4"] };
+  if (/design|graphic|ui|video/.test(c)) return { photo: "/skills-design.jpg", tools: ["Photoshop", "Illustrator", "Figma"] };
+  if (/program|develop|code|web|python|java|software/.test(c)) return { photo: "/skills-programming.jpg", tools: ["React", "Next.js", "Node.js", "MySQL", "Gen AI"] };
+  return { photo: "/hero-students.jpg", tools: [] as string[] };
+}
+
 /** Picks an icon + colour theme from the course category (falls back to a book). */
 export function categoryTheme(category: string) {
   const c = category.toLowerCase();
