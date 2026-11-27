@@ -1,7 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { type Course, finalPrice, inr, termPlan } from "@/lib/courses";
 import { site } from "@/lib/site";
-import { CourseImage } from "./CourseCard";
+import { CourseImage, categoryTheme, courseVisual } from "./CourseCard";
 import PayNowButton from "./PayNowButton";
 import { ClockIcon, LaptopIcon } from "./Icons";
 
@@ -15,6 +16,8 @@ export default function HomeCourseCard({ course, isNew = false }: { course: Cour
   const regular = Number(course.price);
   const discounted = price < regular;
   const terms = termPlan(course);
+  const visual = courseVisual(course);
+  const theme = categoryTheme(course.category);
   const badge = isNew
     ? { text: "New", cls: "bg-violet-600 text-white" }
     : course.includes_internship
@@ -24,7 +27,24 @@ export default function HomeCourseCard({ course, isNew = false }: { course: Cour
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-xl">
       <Link href={`/courses/${course.slug}`} className="relative block aspect-[16/10] overflow-hidden" aria-label={course.title}>
-        <CourseImage course={course} className="transition duration-500 group-hover:scale-105" />
+        {course.image_url ? (
+          <CourseImage course={course} className="transition duration-500 group-hover:scale-105" />
+        ) : (
+          <>
+            <Image src={visual.photo} alt="" fill sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
+            <span className="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/35 to-brand-950/10" />
+            <span className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${theme.bg} text-white shadow-lg`}>
+              <theme.Icon className="h-5 w-5" />
+            </span>
+            {visual.tools.length > 0 && (
+              <span className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1">
+                {visual.tools.map((t) => (
+                  <span key={t} className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-800">{t}</span>
+                ))}
+              </span>
+            )}
+          </>
+        )}
         {badge && <span className={`absolute left-3 top-3 rounded-md px-2 py-0.5 text-[11px] font-bold shadow ${badge.cls}`}>{badge.text}</span>}
       </Link>
 
@@ -32,7 +52,10 @@ export default function HomeCourseCard({ course, isNew = false }: { course: Cour
         <h3 className="line-clamp-2 min-h-[2.75rem] text-[15px] leading-snug">
           <Link href={`/courses/${course.slug}`} className="hover:text-brand-700">{course.title}</Link>
         </h3>
-        <p className="mt-1.5 text-xs text-slate-500">{course.level || course.category}</p>
+        <p className="mt-1.5 text-xs text-slate-500">
+          <span className="font-semibold text-brand-700">{course.category}</span>
+          {course.level ? ` · ${course.level}` : ""}
+        </p>
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500">
           {course.duration && <span className="flex items-center gap-1"><ClockIcon className="h-3.5 w-3.5" /> {course.duration}{course.internship_duration ? ` + ${course.internship_duration} internship` : ""}</span>}
           {course.mode && <span className="flex items-center gap-1"><LaptopIcon className="h-3.5 w-3.5" /> {course.mode}</span>}

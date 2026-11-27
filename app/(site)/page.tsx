@@ -3,9 +3,7 @@ import Link from "next/link";
 import HomeCourseCard from "@/components/HomeCourseCard";
 import { isRecent } from "@/components/CourseCard";
 import HeroSlider from "@/components/HeroSlider";
-import { getFeaturedCourses, getCategories, getPublishedCourses, finalPrice, inr, termPlan, type Course } from "@/lib/courses";
-import { categoryTheme, categoryVisual } from "@/components/CourseCard";
-import PayNowButton from "@/components/PayNowButton";
+import { getFeaturedCourses, type Course } from "@/lib/courses";
 import { site, formatPhone, telLink } from "@/lib/site";
 import {
   ArrowIcon, AwardIcon, BriefcaseIcon, LaptopIcon, PhoneIcon, PinIcon, ShieldIcon, UsersIcon,
@@ -15,11 +13,10 @@ export const dynamic = "force-dynamic";
 
 async function loadData() {
   try {
-    const [courses, categories, all] = await Promise.all([getFeaturedCourses(8), getCategories(), getPublishedCourses()]);
-    return { courses, categories, all };
+    return { courses: await getFeaturedCourses(12) };
   } catch (e) {
     console.error("Home: database not reachable", e);
-    return { courses: [] as Course[], categories: [] as { category: string; total: number }[], all: [] as Course[] };
+    return { courses: [] as Course[] };
   }
 }
 
@@ -38,8 +35,7 @@ const steps = [
 ];
 
 export default async function HomePage() {
-  const { courses, categories, all } = await loadData();
-  const skillGroups = categories.map((c) => ({ category: c.category, list: all.filter((x) => x.category === c.category) }));
+  const { courses } = await loadData();
 
   return (
     <>
@@ -62,80 +58,6 @@ export default async function HomePage() {
         </div>
         {!courses.length && <p className="mt-10 rounded-2xl bg-slate-50 p-8 text-center text-slate-500">New courses are coming soon. Call us for details.</p>}
       </section>
-
-      {/* Popular skills: every course grouped by category */}
-      {skillGroups.length > 0 && (
-        <section className="border-y border-slate-200 bg-slate-50 py-16 md:py-20">
-          <div className="container-x">
-            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <span className="eyebrow">Browse by category</span>
-                <h2 className="mt-3 text-3xl md:text-4xl">Popular skills</h2>
-                <p className="mt-2 max-w-xl text-slate-600">Every programme we offer, grouped by skill area.</p>
-              </div>
-              <Link href="/courses" className="btn-outline">View all courses <ArrowIcon className="h-4 w-4" /></Link>
-            </div>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {skillGroups.map(({ category, list }) => {
-                const { Icon, bg } = categoryTheme(category);
-                const { photo, tools } = categoryVisual(category);
-                return (
-                  <div key={category} className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
-                    {/* photo + main tools taught */}
-                    <Link href={`/courses?category=${encodeURIComponent(category)}`} className="group relative block h-36 overflow-hidden">
-                      <Image src={photo} alt={`${category} courses`} fill sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />
-                      <span className="absolute inset-0 bg-gradient-to-t from-brand-950/90 via-brand-950/40 to-transparent" />
-                      <span className={`absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${bg} text-white shadow-lg`}>
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      {tools.length > 0 && (
-                        <span className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1">
-                          {tools.map((t) => (
-                            <span key={t} className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-800">{t}</span>
-                          ))}
-                        </span>
-                      )}
-                    </Link>
-
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className="text-base">{category}</h3>
-                      <ul className="mt-3 divide-y divide-slate-100">
-                        {list.slice(0, 4).map((c) => {
-                          const fee = finalPrice(c);
-                          return (
-                            <li key={c.id} className="py-3 first:pt-0">
-                              <Link href={`/courses/${c.slug}`} className="text-sm font-medium leading-snug text-slate-800 hover:text-brand-700">{c.title}</Link>
-                              <div className="mt-2 flex items-center justify-between gap-2">
-                                <span>
-                                  <span className="block text-base font-extrabold text-slate-900">{inr(fee)}</span>
-                                  {termPlan(c) && <span className="block text-[11px] text-slate-500">or 3 terms</span>}
-                                </span>
-                                <PayNowButton
-                                  compact
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-800"
-                                  slug={c.slug}
-                                  title={c.title}
-                                  fee={fee}
-                                  terms={termPlan(c)}
-                                  due={site.termDue}
-                                  branches={site.offices.map((o) => o.city)}
-                                />
-                              </div>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      <Link href={`/courses?category=${encodeURIComponent(category)}`} className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-semibold text-brand-700 hover:gap-2">
-                        {list.length > 4 ? `All ${list.length} ${category} courses` : `View ${category}`} <ArrowIcon className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Features (below courses) – full-width photo background */}
       <section className="relative overflow-hidden bg-brand-950 py-20 md:py-24">

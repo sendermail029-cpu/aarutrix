@@ -114,6 +114,9 @@ Integration code: `lib/airpay.ts`, `app/api/payment/*`.
 
 ## 4. Managing courses (admin)
 
+* **Add the extra programmes** from the client's list (skips any that already exist): `node scripts/add-courses.mjs` for the local database, or `node scripts/add-courses.mjs .env.production.local` for the live database. Their fees are placeholders until the client confirms them.
+
+
 * **Admin → Courses → + Add course**
 * Syllabus format: a line starting with `#` is a module, and the lines after it are topics:
   ```

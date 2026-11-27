@@ -83,3 +83,10 @@ export const CardIcon = ({ className }: P) => (
 export const LockIcon = ({ className }: P) => (
   <svg {...base(className)}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 );
+
+export const CloudIcon = ({ className }: P) => (
+  <svg {...base(className)}><path d="M17.5 19H7a5 5 0 1 1 .9-9.92A6 6 0 0 1 19.4 11 4 4 0 0 1 17.5 19Z" /></svg>
+);
+export const BugIcon = ({ className }: P) => (
+  <svg {...base(className)}><rect x="8" y="6" width="8" height="14" rx="4" /><path d="M9 3l1.5 3M15 3l-1.5 3M4 10h4M16 10h4M4 15h4M16 15h4M12 6v14" /></svg>
+);

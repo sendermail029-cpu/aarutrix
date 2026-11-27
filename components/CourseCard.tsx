@@ -3,16 +3,19 @@ import { type Course, finalPrice, inr, termPlan } from "@/lib/courses";
 import { site } from "@/lib/site";
 import PayNowButton from "./PayNowButton";
 import {
-  BookIcon, BriefcaseIcon, CalculatorIcon, ChartIcon, ClockIcon, CodeIcon, LaptopIcon, MegaphoneIcon, MonitorIcon,
-  PaletteIcon,
+  BookIcon, BriefcaseIcon, BugIcon, CalculatorIcon, ChartIcon, ClockIcon, CloudIcon, CodeIcon, LaptopIcon, MegaphoneIcon,
+  MonitorIcon, PaletteIcon, ShieldIcon,
 } from "./Icons";
 
 /**
- * Photo + main tools for a category, shown on the home page "Popular skills" cards.
+ * Photo + main tools for a category, shown on the home page course cards.
  * Tools are taken from the programmes' syllabi; update them here if courses change.
  */
 export function categoryVisual(category: string) {
   const c = category.toLowerCase();
+  if (/cyber|security|hacking/.test(c)) return { photo: "/skills-cyber.jpg", tools: ["Kali Linux", "Nmap", "Burp Suite", "Wireshark"] };
+  if (/cloud|devops|aws/.test(c)) return { photo: "/skills-cloud.jpg", tools: ["AWS", "Docker", "Kubernetes", "Jenkins"] };
+  if (/test|qa|selenium/.test(c)) return { photo: "/skills-testing.jpg", tools: ["Selenium", "Postman", "JMeter", "Cypress"] };
   if (/data|analytic|machine|\bai\b/.test(c)) return { photo: "/skills-data.jpg", tools: ["Python", "SQL", "Power BI", "Machine Learning"] };
   if (/market|seo|social|ads/.test(c)) return { photo: "/skills-marketing.jpg", tools: ["SEO", "Google Ads", "Meta Ads", "GA4"] };
   if (/design|graphic|ui|video/.test(c)) return { photo: "/skills-design.jpg", tools: ["Photoshop", "Illustrator", "Figma"] };
@@ -20,9 +23,25 @@ export function categoryVisual(category: string) {
   return { photo: "/hero-students.jpg", tools: [] as string[] };
 }
 
+/** Category photo + the tools of THIS course (matched on its title, falling back to the category's tools). */
+export function courseVisual(course: Pick<Course, "title" | "category">) {
+  const v = categoryVisual(course.category);
+  const t = course.title.toLowerCase();
+  const tools =
+    /java/.test(t) ? ["Java", "Spring Boot", "React", "MySQL"]
+    : /power bi/.test(t) ? ["Power BI", "Excel", "SQL", "DAX"]
+    : /python/.test(t) && /programming/.test(t) ? ["Python", "NumPy", "Pandas", "Gen AI"]
+    : /full stack/.test(t) ? ["React", "Next.js", "Node.js", "MySQL", "Gen AI"]
+    : v.tools;
+  return { photo: v.photo, tools };
+}
+
 /** Picks an icon + colour theme from the course category (falls back to a book). */
 export function categoryTheme(category: string) {
   const c = category.toLowerCase();
+  if (/cyber|security|hacking/.test(c)) return { Icon: ShieldIcon, Sub: LaptopIcon, bg: "from-rose-500 via-red-600 to-slate-900" };
+  if (/cloud|devops|aws/.test(c)) return { Icon: CloudIcon, Sub: CodeIcon, bg: "from-sky-500 via-blue-600 to-indigo-800" };
+  if (/test|qa|selenium/.test(c)) return { Icon: BugIcon, Sub: CodeIcon, bg: "from-teal-500 via-emerald-600 to-slate-900" };
   if (/market|seo|social|ads/.test(c)) return { Icon: MegaphoneIcon, Sub: ChartIcon, bg: "from-orange-500 via-amber-500 to-yellow-400" };
   if (/data|analytic|machine|\bai\b/.test(c)) return { Icon: ChartIcon, Sub: CodeIcon, bg: "from-indigo-500 via-blue-700 to-slate-900" };
   if (/program|develop|code|web|python|java|software/.test(c)) return { Icon: CodeIcon, Sub: LaptopIcon, bg: "from-brand-600 via-brand-700 to-brand-900" };
