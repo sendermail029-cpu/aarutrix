@@ -44,7 +44,7 @@ export default async function HomePage() {
 
       {/* Popular courses (client layout: compact 4-column cards) */}
       <section className="container-x py-14 md:py-16">
-        <div className="flex items-end justify-between gap-4">
+        <div data-aos="fade-up" className="flex items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl md:text-3xl">Popular Courses</h2>
             <p className="mt-1 text-sm text-slate-500">Learn in-demand skills with training and an internship</p>
@@ -54,7 +54,7 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {courses.map((c, n) => <HomeCourseCard key={c.id} course={c} isNew={n < 2 && isRecent(c)} />)}
+          {courses.map((c, n) => (<div key={c.id} data-aos="fade-up" data-aos-delay={(n % 4) * 100} className="flex [&>article]:w-full"><HomeCourseCard course={c} isNew={n < 2 && isRecent(c)} /></div>))}
         </div>
         {!courses.length && <p className="mt-10 rounded-2xl bg-slate-50 p-8 text-center text-slate-500">New courses are coming soon. Call us for details.</p>}
       </section>
@@ -67,7 +67,7 @@ export default async function HomePage() {
         <div aria-hidden className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-brand-500/30 blur-3xl" />
 
         <div className="container-x relative">
-          <div className="mx-auto max-w-2xl text-center">
+          <div data-aos="fade-up" className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-400">
               Why Aarutrix
             </span>
@@ -78,6 +78,8 @@ export default async function HomePage() {
             {features.map(({ icon: Icon, title, text }, i) => (
               <div
                 key={title}
+                data-aos="zoom-in"
+                data-aos-delay={i * 120}
                 className="group relative overflow-hidden rounded-2xl bg-white p-6 shadow-xl transition duration-300 hover:-translate-y-1.5 hover:shadow-2xl"
               >
                 <span aria-hidden style={{ fontFamily: "Outfit, sans-serif" }} className="absolute right-5 top-4 text-4xl font-extrabold text-slate-100 transition group-hover:text-brand-50">
@@ -98,13 +100,13 @@ export default async function HomePage() {
       {/* How it works */}
       <section className="bg-slate-50 py-20">
         <div className="container-x">
-          <div className="text-center">
+          <div data-aos="fade-up" className="text-center">
             <span className="eyebrow">Simple Enrollment</span>
             <h2 className="mt-3 text-3xl md:text-4xl">Enroll in 4 easy steps</h2>
           </div>
           <div className="mt-12 grid gap-6 md:grid-cols-4">
-            {steps.map((s) => (
-              <div key={s.n} className="card relative p-6">
+            {steps.map((s, i) => (
+              <div key={s.n} data-aos="fade-up" data-aos-delay={i * 120} className="card relative p-6">
                 <span className="text-4xl font-extrabold text-brand-100">{s.n}</span>
                 <h3 className="mt-2 text-lg">{s.title}</h3>
                 <p className="mt-1.5 text-sm text-slate-600">{s.text}</p>
@@ -119,13 +121,13 @@ export default async function HomePage() {
 
       {/* Branches */}
       <section className="container-x py-20">
-        <div className="text-center">
+        <div data-aos="fade-up" className="text-center">
           <span className="eyebrow">Visit Us</span>
           <h2 className="mt-3 text-3xl md:text-4xl">Our centres</h2>
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {site.offices.map((o) => (
-            <div key={o.label} className="card flex gap-4 p-6">
+          {site.offices.map((o, i) => (
+            <div key={o.label} data-aos={i === 0 ? "fade-right" : "fade-left"} className="card flex gap-4 p-6">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-700 text-white"><PinIcon className="h-6 w-6" /></span>
               <div>
                 <h3 className="text-lg">{o.label} – {o.city}</h3>
@@ -148,7 +150,7 @@ export default async function HomePage() {
 
       {/* CTA */}
       <section className="container-x pb-20">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-800 to-brand-950 px-6 py-12 text-center text-white md:px-16">
+        <div data-aos="zoom-in" className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-800 to-brand-950 px-6 py-12 text-center text-white md:px-16">
           <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-accent-500/30 blur-3xl" />
           <h2 className="text-3xl text-white md:text-4xl">Not sure which course is right for you?</h2>
           <p className="mx-auto mt-3 max-w-xl text-brand-100">Talk to our counsellor. We&apos;ll help you choose based on your goals and background.</p>

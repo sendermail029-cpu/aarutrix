@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FeatureStrip from "@/components/FeatureStrip";
+import ScrollReveal from "@/components/ScrollReveal";
 import HelpWidget from "@/components/HelpWidget";
 import { query } from "@/lib/db";
 import type { MenuCourse } from "@/lib/site";
@@ -25,6 +26,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <FeatureStrip />
       <Footer />
       <HelpWidget />
+      <ScrollReveal />
     </>
   );
 }

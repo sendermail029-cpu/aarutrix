@@ -12,8 +12,8 @@ export default function FeatureStrip() {
   return (
     <section className="border-t border-slate-200 bg-slate-50" aria-label="Why Aarutrix">
       <div className="container-x grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-slate-200">
-        {items.map(({ icon: Icon, title, text }) => (
-          <div key={title} className="flex items-start gap-3 lg:px-6 lg:first:pl-0">
+        {items.map(({ icon: Icon, title, text }, i) => (
+          <div key={title} data-aos="fade-up" data-aos-delay={i * 100} className="flex items-start gap-3 lg:px-6 lg:first:pl-0">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">
               <Icon className="h-6 w-6" />
             </span>
