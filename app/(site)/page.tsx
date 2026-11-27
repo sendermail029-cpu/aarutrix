@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import CourseCard from "@/components/CourseCard";
+import HomeCourseCard from "@/components/HomeCourseCard";
+import { isRecent } from "@/components/CourseCard";
 import HeroSlider from "@/components/HeroSlider";
 import { getFeaturedCourses, getCategories, getPublishedCourses, finalPrice, inr, type Course } from "@/lib/courses";
 import { categoryTheme } from "@/components/CourseCard";
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 async function loadData() {
   try {
-    const [courses, categories, all] = await Promise.all([getFeaturedCourses(6), getCategories(), getPublishedCourses()]);
+    const [courses, categories, all] = await Promise.all([getFeaturedCourses(8), getCategories(), getPublishedCourses()]);
     return { courses, categories, all };
   } catch (e) {
     console.error("Home: database not reachable", e);
@@ -44,27 +45,19 @@ export default async function HomePage() {
       {/* Hero slider (4 slides) */}
       <HeroSlider />
 
-      {/* Courses */}
-      <section className="container-x py-20">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      {/* Popular courses (client layout: compact 4-column cards) */}
+      <section className="container-x py-14 md:py-16">
+        <div className="flex items-end justify-between gap-4">
           <div>
-            <span className="eyebrow">Our Courses</span>
-            <h2 className="mt-3 text-3xl md:text-4xl">Popular courses</h2>
-            <p className="mt-2 max-w-xl text-slate-600">Pick a course, check the syllabus and enroll online.</p>
+            <h2 className="text-2xl md:text-3xl">Popular Courses</h2>
+            <p className="mt-1 text-sm text-slate-500">Learn in-demand skills with training and an internship</p>
           </div>
-          <Link href="/courses" className="btn-outline">View all courses <ArrowIcon className="h-4 w-4" /></Link>
+          <Link href="/courses" className="flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 transition-all hover:gap-2">
+            View all courses <ArrowIcon className="h-4 w-4" />
+          </Link>
         </div>
-        {categories.length > 0 && (
-          <div className="mt-6 flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <Link key={c.category} href={`/courses?category=${encodeURIComponent(c.category)}`} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:border-brand-600 hover:text-brand-700">
-                {c.category} <span className="text-slate-400">({c.total})</span>
-              </Link>
-            ))}
-          </div>
-        )}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {courses.map((c) => <CourseCard key={c.id} course={c} />)}
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {courses.map((c, n) => <HomeCourseCard key={c.id} course={c} isNew={n < 2 && isRecent(c)} />)}
         </div>
         {!courses.length && <p className="mt-10 rounded-2xl bg-slate-50 p-8 text-center text-slate-500">New courses are coming soon. Call us for details.</p>}
       </section>

@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import RotatingWord from "./RotatingWord";
-import { ArrowIcon, CheckIcon, PhoneIcon, ShieldIcon } from "./Icons";
+import { ArrowIcon, PhoneIcon, ShieldIcon } from "./Icons";
 import { site, formatPhone, telLink } from "@/lib/site";
 
 type Slide = {
   image: string;
   position?: string;
+  thumb: string;
   badge: string;
   title: React.ReactNode;
   text: string;
@@ -21,12 +22,13 @@ const slides: Slide[] = [
   {
     image: "/home-hero.jpg",
     position: "object-[70%_center]",
+    thumb: "Learn skills that get you hired",
     badge: "Admissions open · Guntur & Markapur",
     title: (
       <>
-        Learn skills that get you
+        Learn skills that
         <br />
-        <RotatingWord words={["hired.", "certified.", "job-ready."]} className="text-accent-400" />
+        get you <RotatingWord words={["hired.", "certified.", "job-ready."]} className="text-accent-400" />
       </>
     ),
     text: "Career programmes with training and an internship, taught by industry trainers.",
@@ -35,6 +37,7 @@ const slides: Slide[] = [
   },
   {
     image: "/hero-students.jpg",
+    thumb: "Training + internship in every programme",
     badge: "Training + Internship",
     title: (
       <>
@@ -47,6 +50,7 @@ const slides: Slide[] = [
   },
   {
     image: "/courses-hero.jpg",
+    thumb: "Pay your fee in 3 easy terms",
     badge: "Easy fee payment",
     title: (
       <>
@@ -59,6 +63,7 @@ const slides: Slide[] = [
   },
   {
     image: "/about-students.jpg",
+    thumb: "Learn in Guntur, Markapur or online",
     badge: "Online & offline classes",
     title: (
       <>
@@ -92,7 +97,7 @@ export default function HeroSlider() {
 
   return (
     <section
-      className="relative overflow-hidden bg-brand-950 text-white"
+      className="bg-gradient-to-b from-slate-100 to-white pb-4 pt-5 md:pt-6"
       aria-roledescription="carousel"
       aria-label="Highlights"
       onMouseEnter={() => setPaused(true)}
@@ -100,82 +105,96 @@ export default function HeroSlider() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      {/* photos: all stacked, the active one fades in */}
-      {slides.map((sl, n) => (
-        <Image
-          key={sl.image}
-          src={sl.image}
-          alt=""
-          fill
-          priority={n === 0}
-          sizes="100vw"
-          className={`object-cover transition-opacity duration-1000 ${sl.position ?? "object-center"} ${n === i ? "opacity-100" : "opacity-0"}`}
-        />
-      ))}
-      <div className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/85 to-brand-900/35" />
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-brand-950/70 to-transparent" />
+      <div className="container-x">
+        {/* main banner */}
+        <div className="relative overflow-hidden rounded-3xl bg-brand-950 text-white shadow-xl">
+          {slides.map((sl, n) => (
+            <Image
+              key={sl.image}
+              src={sl.image}
+              alt=""
+              fill
+              priority={n === 0}
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              className={`object-cover transition-opacity duration-1000 ${sl.position ?? "object-center"} ${n === i ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/80 to-brand-900/10" />
 
-      <div className="container-x relative flex min-h-[560px] flex-col items-start justify-center py-16 text-left sm:min-h-[520px] md:py-20 lg:min-h-[560px]">
-        <div key={i} aria-live="polite" className="w-full">
-          <span className="fade-up fade-up-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-accent-400 backdrop-blur sm:px-4 sm:text-xs sm:tracking-[0.14em]">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-accent-400" /> {s.badge}
-          </span>
-          <h1 className="fade-up fade-up-2 mt-6 max-w-4xl text-[2.4rem] font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl lg:text-[4.25rem]">
-            {s.title}
-          </h1>
-          <p className="fade-up fade-up-3 mt-6 max-w-2xl text-lg leading-8 text-brand-100 md:text-xl md:leading-9">{s.text}</p>
-          <div className="fade-up fade-up-4 mt-8 grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap">
-            <Link href={s.primary.href} className="btn-accent w-full px-7 text-base sm:w-auto">
-              {s.primary.label} <ArrowIcon className="h-4 w-4" />
-            </Link>
-            {s.secondary.href.startsWith("tel:") ? (
-              <a href={s.secondary.href} className="btn-ghost-light w-full px-7 text-base backdrop-blur sm:w-auto">
-                <PhoneIcon className="h-4 w-4" /> {s.secondary.label}
-              </a>
-            ) : (
-              <Link href={s.secondary.href} className="btn-ghost-light w-full px-7 text-base backdrop-blur sm:w-auto">
-                {s.secondary.icon === "shield" && <ShieldIcon className="h-4 w-4" />} {s.secondary.label}
-              </Link>
-            )}
+          <div className="relative flex min-h-[420px] flex-col justify-center px-6 py-12 sm:px-12 md:min-h-[400px] md:px-20">
+            <div key={i} aria-live="polite" className="max-w-2xl">
+              <span className="fade-up fade-up-1 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-accent-400 backdrop-blur sm:text-xs">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-accent-400" /> {s.badge}
+              </span>
+              <h1 className="fade-up fade-up-2 mt-4 text-[2.1rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+                {s.title}
+              </h1>
+              <p className="fade-up fade-up-3 mt-4 max-w-xl text-base leading-7 text-brand-100 md:text-lg">{s.text}</p>
+              <div className="fade-up fade-up-4 mt-6 flex flex-wrap gap-3">
+                <Link href={s.primary.href} className="btn-accent px-6">
+                  {s.primary.label} <ArrowIcon className="h-4 w-4" />
+                </Link>
+                {s.secondary.href.startsWith("tel:") ? (
+                  <a href={s.secondary.href} className="btn-ghost-light px-6 backdrop-blur">
+                    <PhoneIcon className="h-4 w-4" /> {s.secondary.label}
+                  </a>
+                ) : (
+                  <Link href={s.secondary.href} className="btn-ghost-light px-6 backdrop-blur">
+                    {s.secondary.icon === "shield" && <ShieldIcon className="h-4 w-4" />} {s.secondary.label}
+                  </Link>
+                )}
+              </div>
+            </div>
           </div>
-          <ul className="fade-up fade-up-5 mt-8 hidden flex-wrap gap-2.5 text-sm sm:flex">
-            {["Training + internship", "Pay in 3 terms", "Online & offline classes"].map((t) => (
-              <li key={t} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-brand-100 backdrop-blur">
-                <CheckIcon className="h-4 w-4 text-accent-400" /> {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
 
-      {/* controls */}
-      <button
-        type="button"
-        onClick={() => go(i - 1)}
-        aria-label="Previous slide"
-        className="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition hover:bg-white/25 md:grid"
-      >
-        <ArrowIcon className="h-5 w-5 rotate-180" />
-      </button>
-      <button
-        type="button"
-        onClick={() => go(i + 1)}
-        aria-label="Next slide"
-        className="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur transition hover:bg-white/25 md:grid"
-      >
-        <ArrowIcon className="h-5 w-5" />
-      </button>
-      <div className="absolute inset-x-0 bottom-5 flex justify-center gap-2">
-        {slides.map((sl, n) => (
           <button
-            key={sl.image}
             type="button"
-            onClick={() => go(n)}
-            aria-label={`Go to slide ${n + 1} of ${slides.length}`}
-            aria-current={n === i}
-            className={`h-2.5 rounded-full transition-all ${n === i ? "w-8 bg-accent-400" : "w-2.5 bg-white/50 hover:bg-white/80"}`}
-          />
-        ))}
+            onClick={() => go(i - 1)}
+            aria-label="Previous slide"
+            className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white text-slate-800 shadow-lg transition hover:scale-105 md:grid"
+          >
+            <ArrowIcon className="h-5 w-5 rotate-180" />
+          </button>
+          <button
+            type="button"
+            onClick={() => go(i + 1)}
+            aria-label="Next slide"
+            className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white text-slate-800 shadow-lg transition hover:scale-105 md:grid"
+          >
+            <ArrowIcon className="h-5 w-5" />
+          </button>
+          <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2">
+            {slides.map((sl, n) => (
+              <button
+                key={sl.image}
+                type="button"
+                onClick={() => go(n)}
+                aria-label={`Go to slide ${n + 1} of ${slides.length}`}
+                aria-current={n === i}
+                className={`h-2 rounded-full transition-all ${n === i ? "w-7 bg-white" : "w-2 bg-white/50 hover:bg-white/80"}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* thumbnail strip */}
+        <div className="mt-4 flex gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:overflow-visible">
+          {slides.map((sl, n) => (
+            <button
+              key={sl.image}
+              type="button"
+              onClick={() => go(n)}
+              aria-label={`Show slide: ${sl.thumb}`}
+              className={`relative h-20 w-44 shrink-0 overflow-hidden rounded-xl text-left transition sm:h-24 sm:w-auto ${
+                n === i ? "ring-2 ring-brand-600 ring-offset-2" : "opacity-80 hover:opacity-100"
+              }`}
+            >
+              <Image src={sl.image} alt="" fill sizes="(min-width: 640px) 300px, 176px" className={`object-cover ${sl.position ?? "object-center"}`} />
+              <span className="absolute inset-0 bg-gradient-to-r from-brand-950/90 to-brand-900/30" />
+              <span className="relative block p-3 text-xs font-semibold leading-snug text-white sm:text-sm">{sl.thumb}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );

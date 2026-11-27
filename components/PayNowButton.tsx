@@ -13,6 +13,9 @@ type Props = {
   terms: number[] | null;
   due: string[];
   branches: string[];
+  /** One small "Pay Now" button (full fee) instead of the full set of options — for compact cards. */
+  compact?: boolean;
+  className?: string;
 };
 
 const rupees = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
@@ -29,7 +32,7 @@ const LockSvg = () => (
  *  - Full fee / Term 1 → new enrolment (name, mobile, email)
  *  - Term 2 / Term 3   → existing enrolment (Enrollment ID + mobile)
  */
-export default function PayNowButton({ slug, title, fee, terms, due, branches }: Props) {
+export default function PayNowButton({ slug, title, fee, terms, due, compact = false, className = "" }: Props) {
   const [choice, setChoice] = useState<Choice | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -91,10 +94,16 @@ export default function PayNowButton({ slug, title, fee, terms, due, branches }:
   return (
     <>
       {/* options on the card */}
-      <button type="button" onClick={() => setChoice({ kind: "full" })} className="btn-primary w-full">
-        <LockSvg /> Pay full fee {rupees(fee)}
-      </button>
-      {terms && (
+      {compact ? (
+        <button type="button" onClick={() => setChoice({ kind: "full" })} className={className || "btn-primary w-full"}>
+          <LockSvg /> Pay Now
+        </button>
+      ) : (
+        <button type="button" onClick={() => setChoice({ kind: "full" })} className="btn-primary w-full">
+          <LockSvg /> Pay full fee {rupees(fee)}
+        </button>
+      )}
+      {!compact && terms && (
         <div className="mt-3">
           <p className="text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">or pay in 3 terms</p>
           <div className="mt-2 grid grid-cols-3 gap-2">
