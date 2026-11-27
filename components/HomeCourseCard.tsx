@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type Course, finalPrice, inr, termPlan } from "@/lib/courses";
 import { site } from "@/lib/site";
-import { CourseImage, categoryTheme, courseVisual } from "./CourseCard";
+import { CourseImage, categoryTheme, courseVisual, toolLogo } from "./CourseCard";
 import PayNowButton from "./PayNowButton";
 import { ClockIcon, LaptopIcon } from "./Icons";
 
@@ -37,10 +37,17 @@ export default function HomeCourseCard({ course, isNew = false }: { course: Cour
               <theme.Icon className="h-5 w-5" />
             </span>
             {visual.tools.length > 0 && (
-              <span className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1">
-                {visual.tools.map((t) => (
-                  <span key={t} className="rounded-md bg-white/90 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-800">{t}</span>
-                ))}
+              <span className="absolute inset-x-3 bottom-3 flex flex-wrap gap-1.5">
+                {visual.tools.map((t) => {
+                  const logo = toolLogo(t);
+                  return (
+                    <span key={t} className="inline-flex items-center gap-1 rounded-md bg-white/95 px-1.5 py-1 text-[10.5px] font-semibold leading-none text-slate-800 shadow-sm">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {logo && <img src={logo} alt="" width={14} height={14} className="h-3.5 w-3.5 object-contain" loading="lazy" />}
+                      {t}
+                    </span>
+                  );
+                })}
               </span>
             )}
           </>

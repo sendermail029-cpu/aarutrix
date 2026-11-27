@@ -23,6 +23,16 @@ export function categoryVisual(category: string) {
   return { photo: "/hero-students.jpg", tools: [] as string[] };
 }
 
+/** Tool name → logo file in /public/tools (Devicon, MIT / Simple Icons, CC0). Tools not listed show as text only. */
+const TOOL_LOGOS: Record<string, string> = {
+  Java: "java", "Spring Boot": "spring", React: "react", MySQL: "mysql", Python: "python", NumPy: "numpy", Pandas: "pandas",
+  "Next.js": "nextjs", "Node.js": "nodejs", AWS: "aws", Docker: "docker", Kubernetes: "kubernetes", Jenkins: "jenkins",
+  Selenium: "selenium", Postman: "postman", Cypress: "cypress", JMeter: "jmeter", Photoshop: "photoshop",
+  Illustrator: "illustrator", Figma: "figma", Wireshark: "wireshark", "Kali Linux": "kalilinux", "Burp Suite": "burpsuite",
+  "Google Ads": "googleads", GA4: "googleanalytics", "Meta Ads": "meta",
+};
+export const toolLogo = (tool: string) => (TOOL_LOGOS[tool] ? `/tools/${TOOL_LOGOS[tool]}.svg` : null);
+
 /** Category photo + the tools of THIS course (matched on its title, falling back to the category's tools). */
 export function courseVisual(course: Pick<Course, "title" | "category">) {
   const v = categoryVisual(course.category);
