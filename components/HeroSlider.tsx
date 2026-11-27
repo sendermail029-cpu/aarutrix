@@ -133,7 +133,8 @@ export default function HeroSlider() {
           {slides.map((sl, n) => (
             <div key={`tint-${sl.image}`} className={`absolute inset-0 bg-gradient-to-r ${sl.tint} transition-opacity duration-1000 ${n === i ? "opacity-100" : "opacity-0"}`} />
           ))}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent md:hidden" />
+          {/* phones: text runs across the whole banner, so darken the whole photo a bit for readability */}
+          <div className="absolute inset-0 bg-black/35 md:hidden" />
 
           <div className="relative flex min-h-[420px] flex-col justify-center px-6 py-12 sm:px-12 md:min-h-[400px] md:px-20">
             <div key={i} aria-live="polite" className="max-w-2xl">

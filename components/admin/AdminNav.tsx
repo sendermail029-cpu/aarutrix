@@ -33,7 +33,7 @@ export default function AdminNav({ email }: { email: string }) {
         </div>
         <Link href="/" target="_blank" className="text-xs text-brand-300 hover:text-white lg:mt-2 lg:block">View website ↗</Link>
       </div>
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-4">
+      <nav className="flex flex-wrap gap-1 px-3 pb-3 lg:flex-col lg:flex-nowrap lg:px-4">
         {links.map((l) => (
           <Link
             key={l.href}
