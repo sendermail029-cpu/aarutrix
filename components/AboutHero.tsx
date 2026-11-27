@@ -66,13 +66,13 @@ export default function AboutHero() {
         <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
           <div className="grid grid-cols-5 grid-rows-2 gap-4">
             <div className="relative col-span-3 row-span-2 min-h-[22rem] overflow-hidden rounded-[2rem] shadow-xl sm:min-h-[28rem]">
-              <Image src="/about-hero-classroom.jpg" alt="Students learning in a classroom" fill priority sizes="(min-width:1024px) 30vw, 60vw" className="object-cover" />
+              <Image src="/about-collage-main.jpg" alt="Trainer explaining a project plan to students" fill priority sizes="(min-width:1024px) 30vw, 60vw" className="object-cover" />
             </div>
             <div className="relative col-span-2 overflow-hidden rounded-[1.5rem] rounded-tr-[4rem] shadow-lg">
-              <Image src="/about-hero-lecture.jpg" alt="Instructor-led class" fill sizes="(min-width:1024px) 20vw, 40vw" className="object-cover" />
+              <Image src="/about-collage-top.jpg" alt="Instructor teaching a group" fill sizes="(min-width:1024px) 20vw, 40vw" className="object-cover" />
             </div>
             <div className="relative col-span-2 overflow-hidden rounded-[1.5rem] rounded-br-[4rem] shadow-lg">
-              <Image src="/about-hero-coding.jpg" alt="Students coding together" fill sizes="(min-width:1024px) 20vw, 40vw" className="object-cover" />
+              <Image src="/about-collage-lab.jpg" alt="Students working on computers in a lab" fill sizes="(min-width:1024px) 20vw, 40vw" className="object-cover" />
             </div>
           </div>
 
